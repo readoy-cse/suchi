@@ -21,7 +21,7 @@ function StatusLabel({ status }) {
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status]}`}>{label}</span>;
 }
 
-const submissionAccents = { event: "green", news: "clay", suggestion: "sky" };
+const submissionAccents = { event: "green", news: "green", suggestion: "green" };
 const submissionIcons = { event: "calendar", news: "megaphone", suggestion: "bulb" };
 
 function SubmissionCard({ item, actions, withComments = false, showContributor = false, allowCommenting = true }) {

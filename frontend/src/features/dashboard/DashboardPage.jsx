@@ -316,7 +316,7 @@ export function DashboardPage() {
                   <SectionHeader eyebrow="Next 7 days" linkLabel="Full routine" title="Class timeline" to="/routines" />
                   <ClassTimeline items={upcomingClasses} now={now} />
                 </Panel>
-                <Panel className="lg:col-span-5" style={{ animationDelay: "260ms" }} aria-label="Upcoming exams">
+                <Panel className="lg:col-span-5 upcoming-exams-legacy" style={{ animationDelay: "260ms" }} aria-label="Upcoming exams">
                   <SectionHeader eyebrow="Stay prepared" linkLabel="All exams" title="Upcoming exams" to="/exams" />
                   <ExamList items={upcomingExams} now={now} />
                 </Panel>

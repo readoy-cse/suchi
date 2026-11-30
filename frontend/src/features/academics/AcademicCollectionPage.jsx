@@ -95,7 +95,7 @@ const resources = {
   },
 };
 
-const noticeAccents = { academic: "lime", schedule: "sky", event: "green", general: "clay" };
+const noticeAccents = { academic: "clay", schedule: "clay", event: "clay", general: "clay" };
 const noticeIcons = { academic: "book", schedule: "calendar", event: "megaphone", general: "note" };
 
 function emptyValues(fields) {
@@ -542,7 +542,7 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
             <table className="w-full min-w-[560px] border-collapse text-left text-sm">
               <caption className="sr-only">{resource.title} in table format</caption>
               <thead className="bg-[#e9eee4] text-xs uppercase tracking-wide text-[#354f45]">
-                <tr><th className="px-4 py-3 font-semibold">Course</th><th className="px-4 py-3 font-semibold">{type === "routines" ? "Day & time" : "Exam date & time"}</th><th className="px-4 py-3 font-semibold">Room</th>{canManage && (type !== "routines" || isCurrentSchedule) && <th className="px-4 py-3 font-semibold">Actions</th>}</tr>
+                <tr><th className="px-4 py-3 font-semibold">Course</th><th className="px-4 py-3 font-semibold">{type === "routines" ? "Day" : "Exam date"}</th><th className="px-4 py-3 font-semibold">Time</th><th className="px-4 py-3 font-semibold">Room</th>{canManage && (type !== "routines" || isCurrentSchedule) && <th className="px-4 py-3 font-semibold">Actions</th>}</tr>
               </thead>
               {visibleItems.map((item) => {
                 const occurrence = type === "routines" && isCurrentSchedule ? getNextClassOccurrence(item, now) : null;
@@ -552,11 +552,12 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                 return <tbody className="border-t border-[#d8ddd5]" key={item._id}>
                   <tr className={`cursor-pointer align-middle focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#a75a3b] ${highlighted ? "bg-[#fff1ec] hover:bg-[#fce5dc]" : "hover:bg-[#f4f6f0]"}`} onClick={() => navigate(`/${type}/${item._id}`)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(`/${type}/${item._id}`); } }} tabIndex={0}>
                     <td className="px-4 py-4"><span className={`font-semibold ${highlighted ? "text-[#783322]" : "text-[#17392f]"}`}>{item.courseTitle}</span>{type === "exams" && item.status === "cancelled" && <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]"><span aria-hidden="true">!</span> Cancelled</span>}{type === "routines" && occurrenceCancelled && <span className="ml-2 inline-flex rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]">Cancelled · {occurrence.startsAt.toLocaleDateString()}</span>}</td>
-                    <td className="whitespace-nowrap px-4 py-4">{type === "routines" ? <><span>{item.day}</span><span className="mt-1 block text-xs text-[#63756d]">{occurrence?.startTime ?? item.startTime} - {occurrence?.endTime ?? item.endTime}</span>{occurrence && <span className="mt-1 block text-[11px] text-[#849189]">Next: {occurrence.startsAt.toLocaleDateString()}{occurrence.isTimeChanged ? " · one-week time change" : ""}</span>}</> : <><span>{new Date(item.date).toLocaleDateString()}</span><span className="mt-1 block text-xs text-[#63756d]">{item.startTime}</span></>}</td>
+                    <td className="whitespace-nowrap px-4 py-4">{type === "routines" ? <><span>{item.day}</span>{occurrence && <span className="mt-1 block text-[11px] text-[#849189]">Next: {occurrence.startsAt.toLocaleDateString()}{occurrence.isTimeChanged ? " · one-week time change" : ""}</span>}</> : new Date(item.date).toLocaleDateString()}</td>
+                    <td className="whitespace-nowrap px-4 py-4 text-[#63756d]">{type === "routines" ? `${occurrence?.startTime ?? item.startTime} - ${occurrence?.endTime ?? item.endTime}` : item.startTime}</td>
                     <td className="px-4 py-4">{item.room}</td>
                     {canManage && (type !== "routines" || isCurrentSchedule) && <td className="px-4 py-4"><div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{type === "routines" && occurrence && <><button className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold text-[#245444] hover:bg-[#eff2e9]" type="button" onClick={() => openTimeChange(item, occurrence)}>{occurrence.isTimeChanged ? "Edit one-week time" : "Change this week's time"}</button>{occurrence.isTimeChanged && <button className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold text-[#63756d] hover:bg-[#eff2e9]" type="button" onClick={() => saveTimeChange(item, occurrenceDate, null)}>Use regular time</button>}<button className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold ${occurrenceCancelled ? "border-[#9bae7d] text-[#245444] hover:bg-[#eff7d8]" : "border-[#d5a899] text-[#8b3c2a] hover:bg-[#fbefea]"}`} type="button" onClick={() => setRoutineDateStatus(item, occurrenceDate, !occurrenceCancelled)}>{occurrenceCancelled ? "Restore next class" : "Cancel next class"}</button></>}{type === "exams" && !isPastExam(item, now) && <button className="rounded-md border border-[#d5a899] px-2.5 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setExamStatus(item, item.status === "cancelled" ? "scheduled" : "cancelled")}>{item.status === "cancelled" ? "Restore" : "Cancel exam"}</button>}<Link aria-label={`Edit ${item.courseTitle}`} className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#eff2e9]" to={`/${type}/edit/${item._id}`}>Edit</Link><button aria-label={`Delete ${item.courseTitle}`} className="rounded-md border border-[#d5a899] px-2.5 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setDeleteTarget(item)}>Delete</button></div></td>}
                   </tr>
-                  {type === "routines" && isCurrentSchedule && timeChangeTarget?.routineId === item._id && timeChangeTarget.date === occurrenceDate && <tr><td className="border-t border-[#e3e6df] bg-[#f8f9f4] px-4 py-4" colSpan={canManage ? 4 : 3}>
+                  {type === "routines" && isCurrentSchedule && timeChangeTarget?.routineId === item._id && timeChangeTarget.date === occurrenceDate && <tr><td className="border-t border-[#e3e6df] bg-[#f8f9f4] px-4 py-4" colSpan={canManage ? 5 : 4}>
                     <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); saveTimeChange(item, occurrenceDate, timeChangeValues); }}>
                       <div className="w-full pb-1 text-xs font-semibold text-[#63756d]">One-time change for {new Date(`${occurrenceDate}T00:00:00`).toLocaleDateString()}</div>
                       <label className="text-xs font-semibold text-[#354f45]">New start time<input className="mt-1 block rounded-lg border border-[#cbd4cb] bg-white px-3 py-2 text-sm" type="time" required value={timeChangeValues.startTime} onChange={(event) => setTimeChangeValues((current) => ({ ...current, startTime: event.target.value }))} /></label>
@@ -595,9 +596,9 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                   body={resource.detail(item)}
                   link={resource.link?.(item)}
                   linkLabel={resource.linkLabel}
-                  actions={canManage ? <>
-                    <Link className="rounded-md border border-[#cbd4cb] bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-[#245444] transition hover:bg-white" to={`/${type}/edit/${item._id}`}>Edit</Link>
-                    <button className="rounded-md border border-[#d5a899] bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-[#8b3c2a] transition hover:bg-white" type="button" onClick={() => setDeleteTarget(item)}>Delete</button>
+                    actions={canManage ? <>
+                    <Link className="inline-flex min-h-7 items-center justify-center rounded-md border border-[#cbd4cb] bg-white/70 px-2.5 py-1 text-[11px] font-semibold leading-none text-[#245444] transition hover:bg-white" to={`/${type}/edit/${item._id}`}>Edit</Link>
+                    <button className="inline-flex min-h-7 items-center justify-center rounded-md border border-[#d5a899] bg-white/70 px-2.5 py-1 text-[11px] font-semibold leading-none text-[#8b3c2a] transition hover:bg-white" type="button" onClick={() => setDeleteTarget(item)}>Delete</button>
                   </> : null}
                 >
                   <CommentsPanel contentType="notice" contentId={item._id} />
@@ -607,15 +608,25 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
           </div>
         ))}
         {type === "routines" && mode === "list" && !loading && (
-          <section className="workspace-panel mt-7 rounded-[14px] p-3.5 sm:p-4" aria-label="Semester tools">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <section className="workspace-panel mt-7 rounded-[18px] p-3.5 sm:p-4" aria-label="Semester tools">
+            <div className="flex flex-col gap-4">
             {semesterOptions.length > 0 && (
               <>
-                <label className="mr-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.22em] text-[#a75a3b]" htmlFor="semester-switch">Semester</label>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#526c3d]">Semester</p>
+                    <p className="mt-1 text-xs text-[#718078]">Choose the schedule shown on your dashboard.</p>
+                  </div>
+                  <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${isLatestSemester ? "bg-[#17392f] text-[#d6ef79]" : "bg-[#f1f3ed] text-[#526c5d]"}`}>
+                    {isLatestSemester ? "On dashboard" : "Archive"}
+                  </span>
+                </div>
 
-                <div className="relative min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="semester-switch">Semester</label>
+                <div className="relative min-w-[13rem] flex-1 sm:flex-none">
                   <select
-                    className="w-full min-w-40 cursor-pointer appearance-none rounded-lg border border-[#e1e6dc] bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-[#245444] outline-none transition hover:border-[#17392f] focus:border-[#17392f] focus:ring-4 focus:ring-[#17392f]/10"
+                    className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-[#d9e2d3] bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-[#245444] shadow-sm outline-none transition hover:border-[#17392f] focus:border-[#17392f] focus:ring-4 focus:ring-[#17392f]/10"
                     id="semester-switch"
                     value={activeSemester}
                     onChange={(event) => { setSelectedSemester(event.target.value); setDashboardSemesterSelection(event.target.value); }}
@@ -625,25 +636,20 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                   <Icon className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-[#9aa79f]" name="chevron" />
                 </div>
 
-                <span className={`shrink-0 rounded-md px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] ${isLatestSemester ? "bg-[#17392f] text-[#d6ef79]" : "bg-[#f1f3ed] text-[#526c5d]"}`}>
-                  {isLatestSemester ? "On dashboard" : "Archive"}
-                </span>
-
-                {canManage && (
-                  <>
-                    <button className="shrink-0 rounded-lg border border-[#e1e6dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" type="button" onClick={() => openSemesterRename(activeSemester)}>Rename</button>
+                {canManage && <div className="flex items-center gap-2">
+                    <button className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-[#d9e2d3] bg-white px-3.5 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" type="button" onClick={() => openSemesterRename(activeSemester)}>Rename</button>
                     {!isLatestSemester && (
-                      <button className="shrink-0 rounded-lg bg-[#17392f] px-3 py-1.5 text-xs font-bold text-[#d6ef79] transition hover:bg-[#245444]" type="button" onClick={() => makeSemesterCurrent(activeSemester)}>Set as latest</button>
+                      <button className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#17392f] px-3.5 text-xs font-bold text-[#d6ef79] transition hover:bg-[#245444]" type="button" onClick={() => makeSemesterCurrent(activeSemester)}>Set as latest</button>
                     )}
-                  </>
-                )}
+                  </div>}
+                <Link className="group ml-auto inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d9e2d3] bg-white px-3 py-2 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" to="/routines/archive">
+                  Previous class schedule
+                  <Icon className="size-3.5 transition-transform group-hover:translate-x-0.5" name="arrow" />
+                </Link>
+                </div>
               </>
             )}
 
-            <Link className="group ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#e1e6dc] bg-white px-3 text-xs font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" to="/routines/archive">
-              Previous class schedule
-              <Icon className="size-3.5 transition-transform group-hover:translate-x-0.5" name="arrow" />
-              </Link>
             </div>
 
             {renameSemesterForm && <div className="mt-3 border-t border-[#e8ece4] pt-3">{renameSemesterForm}</div>}
@@ -706,7 +712,7 @@ export function AcademicDetailPage({ type }) {
         {loading ? <p className="py-12 text-sm text-[#63756d]" role="status">Loading details...</p> : error && !item ? <p className="mt-6 text-sm text-red-700" role="alert">{error}</p> : item && <>
           <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b border-[#d8ddd5] pb-6">
             <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a75a3b]">{resource.title}</p><h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">{item.courseTitle ?? item.title}</h1><p className="mt-2 text-sm text-[#63756d]">{resource.subtitle(item)}</p></div>
-            {canManage && <div className="flex gap-2"><Link className="rounded-lg border border-[#cbd4cb] px-3 py-2 text-sm font-semibold hover:bg-[#eff2e9]" to={`/${type}/edit/${item._id}`}>Edit</Link><button className="rounded-lg border border-[#d5a899] px-3 py-2 text-sm font-semibold text-[#8b3c2a] hover:bg-[#fbefea] disabled:opacity-60" disabled={deleting} onClick={() => setConfirmDelete(true)} type="button">Delete</button></div>}
+            {canManage && <div className="flex gap-2"><Link className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#cbd4cb] px-3 py-2 text-sm font-semibold leading-none hover:bg-[#eff2e9]" to={`/${type}/edit/${item._id}`}>Edit</Link><button className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#d5a899] px-3 py-2 text-sm font-semibold leading-none text-[#8b3c2a] hover:bg-[#fbefea] disabled:opacity-60" disabled={deleting} onClick={() => setConfirmDelete(true)} type="button">Delete</button></div>}
           </header>
 
           <section className="mt-6 rounded-2xl border border-[#d8ddd5] bg-[#fbfbf8] p-5 sm:p-7" aria-label="Full details">

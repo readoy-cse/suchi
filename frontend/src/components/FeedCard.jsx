@@ -14,11 +14,11 @@ const ACCENTS = {
     glow: "bg-[#d6ef79]/35",
   },
   clay: {
-    rail: "bg-[#a75a3b]",
-    surface: "border-[#eedacf] bg-[#fbf3ef] hover:border-[#c98a6c]",
-    chip: "bg-[#a75a3b]",
-    badge: "bg-[#f4e0d5] text-[#a75a3b]",
-    glow: "bg-[#a75a3b]/12",
+    rail: "bg-[#c98a6c]",
+    surface: "border-[#f0ded4] bg-[#fdf7f3] hover:border-[#d9a38e]",
+    chip: "bg-[#c98a6c]",
+    badge: "bg-[#f7e8df] text-[#a75a3b]",
+    glow: "bg-[#c98a6c]/12",
   },
   green: {
     rail: "bg-[#17392f]",
@@ -73,7 +73,7 @@ export function FeedCard({
   const metaLine = meta.filter(Boolean);
 
   return (
-    <article className={`group dash-rise relative overflow-hidden rounded-[18px] border shadow-[0_16px_36px_-34px_rgba(23,57,47,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-34px_rgba(23,57,47,0.55)] ${tone.surface}`}>
+    <article className={`feed-card-${accent} group dash-rise relative overflow-hidden rounded-[18px] border shadow-[0_16px_36px_-34px_rgba(23,57,47,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_-34px_rgba(23,57,47,0.55)] ${tone.surface}`}>
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${tone.rail}`} />
       <span aria-hidden="true" className={`absolute -right-16 -top-20 size-40 rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-100 ${tone.glow} opacity-70`} />
 
