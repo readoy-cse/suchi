@@ -36,11 +36,11 @@ function greeting(now) {
 function SectionHeader({ eyebrow, title, to, linkLabel }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <div>
+      <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#a75a3b]">{eyebrow}</p>
-        <h2 className="mt-0.5 font-display text-base font-bold tracking-[-0.03em] text-[#17392f]">{title}</h2>
+        <h2 className="mt-0.5 truncate font-display text-base font-bold tracking-[-0.03em] text-[#17392f]">{title}</h2>
       </div>
-      <Link className="group inline-flex items-center gap-1.5 rounded-full border border-[#e1e6dc] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" to={to}>
+      <Link className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#e1e6dc] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" to={to}>
         {linkLabel}
         <Icon className="size-3.5 transition-transform group-hover:translate-x-0.5" name="arrow" />
       </Link>
@@ -52,14 +52,14 @@ function EmptyState({ children }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#d9dfd3] bg-[#f7f8f3] px-3 py-3.5 text-sm text-[#718078]">
       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[#9aa79f] shadow-sm"><Icon name="spark" /></span>
-      {children}
+      <span className="min-w-0 break-words">{children}</span>
     </div>
   );
 }
 
 function Panel({ className = "", children, ...props }) {
   return (
-    <section className={`workspace-panel dash-rise rounded-[20px] p-4 sm:p-5 ${className}`} {...props}>
+    <section className={`workspace-panel dash-rise min-w-0 overflow-hidden rounded-[20px] p-4 sm:p-5 ${className}`} {...props}>
       {children}
     </section>
   );
@@ -150,14 +150,16 @@ function ClassTimeline({ items, now }) {
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-[#17392f]">{item.courseTitle}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-[#718078]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-[#17392f]">{item.courseTitle}</p>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:py-1 sm:text-[11px] ${live ? "bg-[#d6ef79] text-[#17392f]" : "bg-[#f1f3ed] text-[#526c5d]"}`}>{scheduleLabel(item, now)}</span>
+              </div>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#718078]">
                 <span className="font-semibold text-[#526c5d]">{item.courseCode}</span>
                 <span className="inline-flex items-center gap-1"><Icon className="size-3" name="clock" />{item.startTime}–{item.endTime}</span>
                 {item.room && <span className="inline-flex items-center gap-1"><Icon className="size-3" name="pin" />{item.room}</span>}
               </p>
             </div>
-            <span className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold sm:inline-block ${live ? "bg-[#d6ef79] text-[#17392f]" : "bg-[#f1f3ed] text-[#526c5d]"}`}>{scheduleLabel(item, now)}</span>
           </li>
         );
       })}
@@ -176,29 +178,36 @@ function ExamList({ items, now }) {
             <p className="py-0.5 font-display text-base font-extrabold leading-tight text-[#17392f]">{item.startsAt.getDate()}</p>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[#17392f]">{item.courseTitle}</p>
-            <p className="mt-0.5 truncate text-xs text-[#718078]">
-              <span className="font-semibold text-[#a75a3b]">{item.examType}</span> · {item.courseCode} · {item.endsAt ? `${item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}–${item.endsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}{item.room ? ` · ${item.room}` : ""}
+            <div className="flex items-start justify-between gap-2">
+              <p className="truncate text-sm font-semibold text-[#17392f]">{item.courseTitle}</p>
+              <span className="shrink-0 text-right text-[11px] font-bold text-[#a75a3b]">{scheduleLabel(item, now)}</span>
+            </div>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-[#718078]">
+              <span className="font-semibold text-[#a75a3b]">{item.examType}</span>
+              {item.courseCode && <span>· {item.courseCode}</span>}
+              <span>· {item.endsAt ? `${item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}–${item.endsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+              {item.room && <span>· {item.room}</span>}
             </p>
           </div>
-          <span className="shrink-0 text-right text-[11px] font-bold text-[#a75a3b]">{scheduleLabel(item, now)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-function FeedList({ items, bodyKey, icon, empty }) {
+function FeedList({ items, bodyKey, icon, empty, itemPathPrefix }) {
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <ul className="space-y-1">
       {items.slice(0, 3).map((item) => (
-        <li className="flex gap-3 rounded-xl p-2 transition hover:bg-[#f6f8f1]" key={item._id}>
-          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[#f1f4ea] text-[#245444]"><Icon name={icon} /></span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#17392f]">{item.title}</p>
-            <p className="mt-0.5 line-clamp-2 text-sm leading-5 text-[#718078]">{item[bodyKey]}</p>
-          </div>
+        <li key={item._id}>
+          <Link className="flex items-start gap-3 rounded-xl p-2 transition hover:bg-[#f6f8f1]" to={`${itemPathPrefix}/${item._id}`}>
+            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[#f1f4ea] text-[#245444]"><Icon name={icon} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-sm font-semibold leading-snug text-[#17392f] [overflow-wrap:anywhere] sm:line-clamp-1">{item.title}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-[#718078] [overflow-wrap:anywhere] sm:text-sm">{item[bodyKey]}</p>
+            </div>
+          </Link>
         </li>
       ))}
     </ul>
@@ -209,7 +218,7 @@ function DashboardSkeleton() {
   return (
     <div className="mt-5 space-y-5" role="status">
       <span className="sr-only">Loading your academic summary...</span>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((key) => <div className="h-[118px] animate-pulse rounded-[18px] bg-white/70" key={key} />)}
       </div>
       <div className="grid gap-5 lg:grid-cols-12">
@@ -266,7 +275,7 @@ export function DashboardPage() {
         <main className="relative mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-6">
           {/* Hero */}
           <section className="dash-rise grid gap-3 lg:grid-cols-12">
-            <div className="relative isolate overflow-hidden rounded-[22px] bg-[#17392f] p-5 text-white shadow-[0_40px_80px_-50px_rgba(23,57,47,0.9)] sm:px-6 sm:py-5 lg:col-span-8">
+            <div className="relative isolate min-w-0 overflow-hidden rounded-[22px] bg-[#17392f] p-5 text-white shadow-[0_40px_80px_-50px_rgba(23,57,47,0.9)] sm:px-6 sm:py-5 lg:col-span-8">
               <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(80%_120%_at_100%_0%,rgba(214,239,121,0.22),transparent_55%),radial-gradient(60%_80%_at_0%_100%,rgba(167,90,59,0.28),transparent_60%)]" />
               <div aria-hidden="true" className="dash-grid absolute inset-0 -z-10 opacity-[0.07]" />
               <div aria-hidden="true" className="absolute -right-20 -top-24 -z-10 size-72 rounded-full border border-white/10" />
@@ -295,7 +304,7 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-4">
+            <div className="min-w-0 lg:col-span-4">
               {loading ? <div className="h-full min-h-[160px] animate-pulse rounded-[20px] bg-[#d6ef79]/50" /> : <SpotlightCard item={spotlight} now={now} />}
             </div>
           </section>
@@ -304,7 +313,7 @@ export function DashboardPage() {
 
           {loading ? <DashboardSkeleton /> : (
             <>
-              <section className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Academic summary">
+              <section className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Academic summary">
                 <SummaryMetric delay={60} icon="book" label="Classes this week" tone="green" value={upcomingClasses.length} detail={upcomingClasses[0] ? `Next ${scheduleLabel(upcomingClasses[0], now).toLowerCase()}` : "No upcoming classes"} to="/routines" />
                 <SummaryMetric delay={120} icon="pen" label="Upcoming exams" tone="clay" value={upcomingExams.length} detail={upcomingExams[0] ? `Next ${scheduleLabel(upcomingExams[0], now).toLowerCase()}` : "No upcoming exams"} to="/exams" />
                 <SummaryMetric delay={180} icon="bell" label="Published updates" tone="lime" value={data.notices.length + data.published.length} detail={`${data.notices.length} notices · ${data.published.length} community posts`} to="/notices" />
@@ -325,11 +334,11 @@ export function DashboardPage() {
               <section className="mt-3 grid gap-3 lg:grid-cols-2">
                 <Panel style={{ animationDelay: "320ms" }} aria-label="Latest notices">
                   <SectionHeader eyebrow="Official" linkLabel="All notices" title="Latest notices" to="/notices" />
-                  <FeedList bodyKey="body" empty="No notices have been published." icon="bell" items={data.notices} />
+                  <FeedList bodyKey="body" empty="No notices have been published." icon="bell" itemPathPrefix="/notices" items={data.notices} />
                 </Panel>
                 <Panel style={{ animationDelay: "380ms" }} aria-label="Class community">
                   <SectionHeader eyebrow="From classmates" linkLabel="Open feed" title="Class community" to="/events" />
-                  <FeedList bodyKey="description" empty="No community updates have been published." icon="users" items={data.published} />
+                  <FeedList bodyKey="description" empty="No community updates have been published." icon="users" itemPathPrefix="/events" items={data.published} />
                 </Panel>
               </section>
             </>

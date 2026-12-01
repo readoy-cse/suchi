@@ -58,8 +58,8 @@ export function FacultyDetailPage() {
           <p className="mt-6 rounded-xl border border-[#e4b7aa] bg-[#fbefea] px-4 py-3 text-sm text-[#8b3c2a]" role="alert">{error}</p>
         ) : member && (
           <>
-            <header className="workspace-panel mt-5 flex flex-wrap items-start justify-between gap-4 rounded-[22px] p-5 sm:p-7">
-              <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+            <header className="workspace-panel mt-5 flex flex-col items-start justify-between gap-4 rounded-[22px] p-5 sm:flex-row sm:p-7">
+              <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:gap-5">
                 <FacultyAvatar item={member} size="lg" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -77,9 +77,9 @@ export function FacultyDetailPage() {
               </div>
 
               {isAdmin && (
-                <div className="flex shrink-0 gap-2">
-                  <Link className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-2 text-sm font-semibold leading-none text-[#245444] hover:bg-[#eff2e9]" to={`/faculty/edit/${member._id}`}>Edit</Link>
-                  <button className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#d5a899] bg-white px-3.5 py-2 text-sm font-semibold leading-none text-[#8b3c2a] hover:bg-[#fbefea] disabled:opacity-60" disabled={deleting} onClick={() => setConfirmDelete(true)} type="button">Delete</button>
+                <div className="flex w-full shrink-0 gap-2 sm:w-auto">
+                  <Link className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-2 text-sm font-semibold leading-none text-[#245444] hover:bg-[#eff2e9] sm:min-h-9 sm:flex-none" to={`/faculty/edit/${member._id}`}>Edit</Link>
+                  <button className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-[#d5a899] bg-white px-3.5 py-2 text-sm font-semibold leading-none text-[#8b3c2a] hover:bg-[#fbefea] disabled:opacity-60 sm:min-h-9 sm:flex-none" disabled={deleting} onClick={() => setConfirmDelete(true)} type="button">Delete</button>
                 </div>
               )}
             </header>

@@ -230,12 +230,12 @@ export function FormAlerts({ error, notice }) {
 
 export function SubmitBar({ hint, submitLabel, savingLabel, saving, icon = "send", secondary }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <p className="text-xs text-[#718078]">{hint}</p>
       <div className="flex flex-wrap items-center gap-2">
         {secondary}
         <button
-          className="group inline-flex items-center gap-1.5 rounded-full bg-[#17392f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#245444] focus:outline-none focus:ring-2 focus:ring-[#a75a3b] focus:ring-offset-2 disabled:opacity-60"
+          className="group inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#17392f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#245444] focus:outline-none focus:ring-2 focus:ring-[#a75a3b] focus:ring-offset-2 disabled:opacity-60 sm:min-h-0 sm:w-auto"
           type="submit"
           disabled={saving}
         >

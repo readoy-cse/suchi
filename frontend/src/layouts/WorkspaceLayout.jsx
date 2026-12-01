@@ -24,10 +24,19 @@ export function WorkspaceLayout({ children }) {
   }
 
   const navClass = ({ isActive }) => `shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${isActive ? "bg-[#17392f] text-white" : "text-[#354f45] hover:bg-[#eff2e9] hover:text-[#17392f]"}`;
-  const mobileNavClass = ({ isActive }) => `block min-w-0 rounded-lg px-3 py-2.5 text-[13px] font-semibold leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${isActive ? "bg-[#17392f] text-white" : "text-[#354f45] hover:bg-[#eff2e9] hover:text-[#17392f]"}`;
+  const sidebarLinkClass = ({ isActive }) => `flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${isActive ? "bg-[#17392f] font-semibold text-white" : "text-[#354f45] hover:bg-[#eff2e9] hover:text-[#17392f]"}`;
 
   const canManage = user.role === "admin" || user.role === "cr";
   const profileInitial = user.name?.trim().charAt(0).toLocaleUpperCase() || "?";
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!canManage) return undefined;
@@ -54,7 +63,7 @@ export function WorkspaceLayout({ children }) {
   }
 
   return (
-    <div className="workspace-canvas min-h-screen text-[#17392f]">
+    <div className="workspace-canvas min-h-screen overflow-x-clip text-[#17392f]">
       <header className="sticky top-0 z-40 border-b border-[#d8ddd5]/80 bg-[#fbfbf8]/90 shadow-[0_4px_18px_-16px_rgba(23,57,47,0.6)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8 sm:py-4">
           <Link className="flex items-center gap-3" to="/" aria-label="Suchi dashboard">
@@ -106,30 +115,71 @@ export function WorkspaceLayout({ children }) {
             </div>}
           </nav>
         </div>
-        {mobileMenuOpen && <nav id="mobile-navigation" className="border-t border-[#e3e6df] bg-[#fbfbf8] px-4 py-3 lg:hidden" aria-label="Mobile navigation">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-1.5 sm:grid-cols-3">
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} end to="/">Home</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/routines">Classes</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/exams">Exams</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notices">Notices</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/events">Events</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/faculty">Faculty</NavLink>
-            {canManage && <>
-              <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/routines/create">Create class</NavLink>
-              <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/exams/create">Create exam</NavLink>
-              <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notices/create">Create notice</NavLink>
-              {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/faculty/create">Add faculty</NavLink>}
-              <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/submissions/review">Review submissions{pendingCount > 0 ? ` (${pendingCount})` : ""}</NavLink>
-              <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notifications">Telegram delivery</NavLink>
-              {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/users">Manage users</NavLink>}
-            </>}
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/account">Account</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/submissions/mine">My contributions</NavLink>
-            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/telegram-invite">Telegram channel</NavLink>
-            <button className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => { setMobileMenuOpen(false); handleLogout(); }}>Sign out</button>
-          </div>
-        </nav>}
       </header>
+      {mobileMenuOpen && (
+        <>
+          <div aria-hidden="true" className="fixed inset-0 z-[90] bg-[#10271f]/40 backdrop-blur-[2px] lg:hidden" onClick={() => setMobileMenuOpen(false)} />
+          <aside aria-label="Mobile navigation" className="fixed inset-y-0 right-0 z-[100] flex w-72 max-w-[84vw] flex-col border-l border-[#d8ddd5] bg-[#fbfbf8] shadow-2xl lg:hidden" id="mobile-navigation">
+            <div className="flex items-center justify-between border-b border-[#e3e6df] px-4 py-3.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#17392f] text-xs font-bold text-[#d6ef79]">{profileInitial}</span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#17392f]">{user.name}</p>
+                  <p className="truncate text-[11px] text-[#63756d]">{user.role.toUpperCase()}</p>
+                </div>
+              </div>
+              <button aria-label="Close navigation menu" className="grid size-9 shrink-0 place-items-center rounded-lg text-[#354f45] hover:bg-[#eff2e9] hover:text-[#17392f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b]" onClick={() => setMobileMenuOpen(false)} type="button">
+                <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 20 20" width="18"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" /></svg>
+              </button>
+            </div>
+
+            <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Sidebar links">
+              <div>
+                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a75a3b]">Menu</p>
+                <div className="space-y-0.5">
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} end to="/">Home</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/routines">Classes</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/exams">Exams</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/notices">Notices</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/events">Events</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/faculty">Faculty</NavLink>
+                </div>
+              </div>
+
+              {canManage && (
+                <div className="border-t border-[#e7eae4] pt-4">
+                  <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a75a3b]">{user.role === "admin" ? "Admin" : "Class Rep"}</p>
+                  <div className="space-y-0.5">
+                    <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/routines/create">Create class routine</NavLink>
+                    <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/exams/create">Create exam schedule</NavLink>
+                    <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/notices/create">Create notice</NavLink>
+                    {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/faculty/create">Add faculty member</NavLink>}
+                    <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/submissions/review">
+                      <span>Review submissions</span>
+                      {pendingCount > 0 && <span className="rounded-full bg-[#b6422d] px-2 py-0.5 text-[10px] font-bold leading-none text-white">{pendingCount > 9 ? "9+" : pendingCount}</span>}
+                    </NavLink>
+                    <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/notifications">Telegram delivery</NavLink>
+                    {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/users">Manage users</NavLink>}
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t border-[#e7eae4] pt-4">
+                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a75a3b]">Account</p>
+                <div className="space-y-0.5">
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/account">Account & password</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/submissions/mine">My contributions</NavLink>
+                  <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/telegram-invite">Telegram channel</NavLink>
+                </div>
+              </div>
+            </nav>
+
+            <div className="border-t border-[#e3e6df] p-3">
+              <button className="flex min-h-10 w-full items-center justify-center rounded-xl border border-[#e8c6ba] bg-[#fbefea] px-4 py-2 text-sm font-semibold text-[#8b3c2a] transition hover:bg-[#f7dfd6]" type="button" onClick={() => { setMobileMenuOpen(false); handleLogout(); }}>Sign out</button>
+            </div>
+          </aside>
+        </>
+      )}
       {error && <p className="mx-auto max-w-7xl px-5 pt-4 text-sm text-red-700 sm:px-8" role="alert">{error}</p>}
       {children}
       <footer className="mx-auto mt-12 max-w-7xl px-4 pb-7 sm:px-8">

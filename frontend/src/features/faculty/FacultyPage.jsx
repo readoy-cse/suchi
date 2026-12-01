@@ -166,13 +166,13 @@ export function FacultyPage() {
             )}
           </div>
 
-          <div className="mt-3.5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by department">
+          <div className="mt-3.5 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Filter by department">
             {FACULTY_DEPARTMENTS.map((department) => {
               const count = departmentCounts[department.code] ?? 0;
               const isSelected = selectedDepartment === department.code;
               return (
                 <button
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${isSelected ? "bg-[#17392f] text-[#d6ef79]" : count > 0 ? "border border-[#dce3d6] bg-white text-[#354f45] hover:border-[#17392f]" : "border border-[#e7ece3] bg-[#f7f8f3] text-[#8b9890] hover:border-[#cbd4cb]"}`}
+                  className={`min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-0 sm:px-3 ${isSelected ? "bg-[#17392f] text-[#d6ef79]" : count > 0 ? "border border-[#dce3d6] bg-white text-[#354f45] hover:border-[#17392f]" : "border border-[#e7ece3] bg-[#f7f8f3] text-[#8b9890] hover:border-[#cbd4cb]"}`}
                   key={department.code}
                   onClick={() => setSelectedDepartment(department.code)}
                   title={department.name}
@@ -243,10 +243,10 @@ export function FacultyPage() {
                                 <span className="rounded-full bg-[#17392f] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d6ef79]">Dept. Head</span>
                               )}
                             </div>
-                            <h3 className="mt-1.5 truncate font-display text-base font-bold tracking-[-0.02em] text-[#17392f] group-hover:text-[#245444]">
+                            <h3 className="mt-1.5 break-words font-display text-base font-bold leading-snug tracking-[-0.02em] text-[#17392f] group-hover:text-[#245444]">
                               {member.name}
                             </h3>
-                            <p className="truncate text-xs font-semibold text-[#526c3d]">{member.designation}</p>
+                            <p className="mt-0.5 break-words text-xs font-semibold text-[#526c3d]">{member.designation}</p>
                           </div>
                         </div>
 
@@ -292,14 +292,14 @@ export function FacultyPage() {
                           <div className="flex items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
                             <Link
                               aria-label={`Edit ${member.name}`}
-                              className="rounded-md border border-[#cbd4cb] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#245444] transition hover:bg-[#eff2e9]"
+                              className="inline-flex min-h-9 items-center rounded-md border border-[#cbd4cb] bg-white px-3 py-1.5 text-xs font-semibold text-[#245444] transition hover:bg-[#eff2e9] sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]"
                               to={`/faculty/edit/${member._id}`}
                             >
                               Edit
                             </Link>
                             <button
                               aria-label={`Delete ${member.name}`}
-                              className="rounded-md border border-[#d5a899] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#8b3c2a] transition hover:bg-[#fbefea]"
+                              className="inline-flex min-h-9 items-center rounded-md border border-[#d5a899] bg-white px-3 py-1.5 text-xs font-semibold text-[#8b3c2a] transition hover:bg-[#fbefea] sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]"
                               onClick={() => setDeleteTarget(member)}
                               type="button"
                             >

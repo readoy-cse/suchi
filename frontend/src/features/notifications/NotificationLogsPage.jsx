@@ -72,7 +72,7 @@ export function NotificationLogsPage() {
             </div>
           </div>
         </section>
-        <section aria-label="Delivery summary" className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <section aria-label="Delivery summary" className="mt-3 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
           {[["Total attempts", logs.length, "#17392f"], ["Delivered", sentCount, "#4f8060"], ["Needs attention", failedCount, "#a75a3b"]].map(([label, value, color]) => <div className="rounded-2xl border border-[#e3e7dd] bg-[#fbfbf8] px-4 py-3" key={label}><p className="text-xs font-medium text-[#718078]">{label}</p><p className="mt-0.5 font-display text-xl font-bold" style={{ color }}>{loading ? "—" : value}</p></div>)}
         </section>
         <section className="mt-7">
@@ -115,14 +115,14 @@ export function NotificationLogsPage() {
                             <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#718078]">Message preview</span>
                             <span className="text-[10px] font-medium text-[#9aa49c]">Telegram</span>
                           </div>
-                          <pre className="delivery-message max-h-56 overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 text-[13px] leading-[1.65] text-[#354f45]">{log.message}</pre>
+                          <pre className="delivery-message max-h-56 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] px-3.5 py-3 text-[13px] leading-[1.65] text-[#354f45]">{log.message}</pre>
                           </div>}
                         </div>
                       )}
                       {log.errorMessage && <p className="mt-3 rounded-lg border border-[#edcbbb] bg-white px-3 py-2 text-sm text-[#8b3c2a]" role="alert">{log.errorMessage}</p>}
                     </div>
                     {log.message && (
-                      <button className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#d4ddd2] bg-white px-3 py-2 text-xs font-semibold text-[#245444] transition hover:border-[#aebfae] hover:bg-[#f4f7f0] focus:outline-none focus:ring-2 focus:ring-[#a75a3b] disabled:cursor-not-allowed disabled:opacity-60" type="button" disabled={resendingId === log._id} onClick={() => handleResend(log._id)}>
+                      <button className="inline-flex min-h-9 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-[#d4ddd2] bg-white px-3 py-2 text-xs font-semibold text-[#245444] transition hover:border-[#aebfae] hover:bg-[#f4f7f0] focus:outline-none focus:ring-2 focus:ring-[#a75a3b] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:w-auto" type="button" disabled={resendingId === log._id} onClick={() => handleResend(log._id)}>
                         <svg aria-hidden="true" className={`size-4 ${resendingId === log._id ? "animate-spin" : ""}`} fill="none" viewBox="0 0 20 20"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3v4.5h-4.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"/></svg>
                         {resendingId === log._id ? "Resending..." : "Resend"}
                       </button>

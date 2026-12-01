@@ -78,7 +78,7 @@ export function FeedCard({
       <span aria-hidden="true" className={`absolute -right-16 -top-20 size-40 rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-100 ${tone.glow} opacity-70`} />
 
       <div className="relative p-3.5 pl-5 sm:p-4 sm:pl-5">
-        <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-start gap-3">
           <DateBlock chip={tone.chip} date={date} />
 
           <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function FeedCard({
             )}
           </div>
 
-          {actions && <div className="flex shrink-0 flex-wrap gap-1.5">{actions}</div>}
+          {actions && <div className="flex w-full shrink-0 flex-wrap gap-1.5 border-t border-black/5 pt-2.5 sm:w-auto sm:border-t-0 sm:pt-0">{actions}</div>}
         </div>
 
         {body && <p className="mt-2.5 whitespace-pre-line text-[13px] leading-[1.6] text-[#3d5a4e]">{body}</p>}

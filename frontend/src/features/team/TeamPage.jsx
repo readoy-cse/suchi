@@ -91,7 +91,7 @@ function PersonCard({ person, index }) {
             <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
           <img alt={`${person.name}, ${person.role}`} className="max-h-full max-w-full rounded-xl object-contain shadow-2xl" onClick={(event) => event.stopPropagation()} src={person.photo} />
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm">{person.name} <span className="text-white/60">· {person.role}</span></p>
+          <p className="absolute bottom-4 left-1/2 w-[max-content] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-sm">{person.name} <span className="text-white/60">· {person.role}</span></p>
         </div>
       )}
     </>

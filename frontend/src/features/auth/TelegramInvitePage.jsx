@@ -70,7 +70,7 @@ export function TelegramInvitePage() {
             <p className="relative text-xs text-white/55">Suchi Community</p>
           </aside>
 
-          <div className="flex min-h-[560px] flex-col justify-center p-7 text-left sm:p-10 md:p-12">
+          <div className="flex flex-col justify-center p-6 text-left sm:p-10 md:min-h-[560px] md:p-12">
             <div className="mx-auto grid size-16 place-items-center rounded-2xl border border-[#d8ddd5] bg-[#f1f4eb] text-[#245444] shadow-sm md:hidden">
               <svg aria-hidden="true" fill="none" height="30" viewBox="0 0 38 38" width="30"><path d="M32.8 7.2 27.7 30c-.4 1.7-1.4 2.1-2.9 1.3l-7.1-5.2-3.4 3.3c-.4.4-.7.7-1.4.7l.5-7.2 13.1-11.8c.6-.5-.1-.8-.9-.3L9.9 21.2l-9.2-2.2c-1.5-.5-1.5-1.5.3-2.2L30.5 5.2c1.3-.5 2.4.3 2.3 2Z" fill="currentColor" /></svg>
             </div>

@@ -387,10 +387,10 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
 
   const renameSemesterForm = type === "routines" && !formMode && canManage && semesterRenameTarget ? (
     <form className="flex flex-wrap items-end gap-2" onSubmit={saveSemesterRename}>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 w-full flex-1 sm:w-auto">
         <label className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#a75a3b]" htmlFor="rename-semester">Rename “{semesterRenameTarget}”</label>
         <input
-          className="mt-1.5 block w-full min-w-52 rounded-lg border border-[#e1e6dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#17392f] outline-none transition focus:border-[#17392f] focus:ring-4 focus:ring-[#17392f]/10"
+          className="mt-1.5 block w-full min-w-0 rounded-lg border border-[#e1e6dc] bg-white px-3 py-2 text-xs font-semibold text-[#17392f] outline-none transition focus:border-[#17392f] focus:ring-4 focus:ring-[#17392f]/10 sm:min-w-52 sm:py-1.5"
           id="rename-semester"
           maxLength={50}
           minLength={2}
@@ -399,8 +399,8 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
           onChange={(event) => setSemesterRenameValue(event.target.value)}
         />
       </div>
-      <button className="shrink-0 rounded-lg bg-[#17392f] px-3 py-1.5 text-xs font-bold text-[#d6ef79] transition hover:bg-[#245444]" type="submit">Save name</button>
-      <button className="shrink-0 rounded-lg border border-[#e1e6dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" type="button" onClick={() => setSemesterRenameTarget("")}>Cancel</button>
+      <button className="min-h-9 shrink-0 rounded-lg bg-[#17392f] px-3 py-1.5 text-xs font-bold text-[#d6ef79] transition hover:bg-[#245444] sm:min-h-0" type="submit">Save name</button>
+      <button className="min-h-9 shrink-0 rounded-lg border border-[#e1e6dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#245444] transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white sm:min-h-0" type="button" onClick={() => setSemesterRenameTarget("")}>Cancel</button>
     </form>
   ) : null;
 
@@ -539,7 +539,88 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
         ) : loadError ? null : visibleItems.length === 0 ? (
           <p className="border-b border-[#d8ddd5] py-8 text-sm text-[#63756d]">{type === "exams" && showPreviousExams ? "No previous exams yet." : type === "exams" ? "No upcoming exams scheduled." : type === "routines" ? "No classes scheduled for this semester." : "No published items yet."}</p>
         ) : type === "routines" || type === "exams" ? (
-          <div className="workspace-panel mt-5 overflow-x-auto rounded-[20px]">
+          <>
+          <div className="mt-5 space-y-2.5 md:hidden">
+            {visibleItems.map((item) => {
+              const occurrence = type === "routines" && isCurrentSchedule ? getNextClassOccurrence(item, now) : null;
+              const occurrenceDate = occurrence ? localDateKey(occurrence.startsAt) : null;
+              const occurrenceCancelled = Boolean(occurrenceDate && item.cancelledDates?.includes(occurrenceDate));
+              const highlighted = (type === "exams" && item.status === "cancelled") || (type === "routines" && occurrenceCancelled);
+              const timeText = type === "routines"
+                ? `${occurrence?.startTime ?? item.startTime} - ${occurrence?.endTime ?? item.endTime}`
+                : (item.endTime ? `${item.startTime} - ${item.endTime}` : item.startTime);
+
+              return (
+                <article
+                  className={`cursor-pointer rounded-[18px] border p-4 shadow-sm transition ${highlighted ? "border-[#e5b6a8] bg-[#fff1ec]" : "workspace-panel"}`}
+                  key={item._id}
+                  onClick={() => navigate(`/${type}/${item._id}`)}
+                  onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(`/${type}/${item._id}`); } }}
+                  tabIndex={0}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h2 className={`font-display text-base font-bold leading-snug ${highlighted ? "text-[#783322]" : "text-[#17392f]"}`}>{item.courseTitle}</h2>
+                      {item.courseCode && <p className="mt-0.5 font-mono text-[11px] font-semibold text-[#526c3d]">{item.courseCode}</p>}
+                    </div>
+                    {type === "exams" && item.status === "cancelled" && <span className="inline-flex items-center gap-1 rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]">! Cancelled</span>}
+                    {type === "routines" && occurrenceCancelled && <span className="inline-flex rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]">Cancelled · {occurrence.startsAt.toLocaleDateString()}</span>}
+                  </div>
+
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[#e5e9e0] pt-3 text-xs">
+                    <div>
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-[#718078]">{type === "routines" ? "Day" : "Date"}</dt>
+                      <dd className="mt-0.5 font-semibold text-[#17392f]">
+                        {type === "routines" ? item.day : new Date(item.date).toLocaleDateString()}
+                        {occurrence && <span className="block text-[11px] font-normal text-[#718078]">Next: {occurrence.startsAt.toLocaleDateString()}{occurrence.isTimeChanged ? " · changed" : ""}</span>}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-[#718078]">Time</dt>
+                      <dd className="mt-0.5 font-semibold text-[#17392f]">{timeText}</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-[10px] font-bold uppercase tracking-wider text-[#718078]">Room</dt>
+                      <dd className="mt-0.5 text-[#354f45]">{item.room}</dd>
+                    </div>
+                  </dl>
+
+                  {canManage && (type !== "routines" || isCurrentSchedule) && (
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#e5e9e0] pt-3" onClick={(event) => event.stopPropagation()}>
+                      {type === "routines" && occurrence && (
+                        <>
+                          <button className="min-h-9 rounded-lg border border-[#cbd4cb] bg-white px-3 py-1.5 text-xs font-semibold text-[#245444] hover:bg-[#eff2e9]" type="button" onClick={() => openTimeChange(item, occurrence)}>{occurrence.isTimeChanged ? "Edit one-week time" : "Change this week's time"}</button>
+                          {occurrence.isTimeChanged && <button className="min-h-9 rounded-lg border border-[#cbd4cb] bg-white px-3 py-1.5 text-xs font-semibold text-[#63756d] hover:bg-[#eff2e9]" type="button" onClick={() => saveTimeChange(item, occurrenceDate, null)}>Use regular time</button>}
+                          <button className={`min-h-9 rounded-lg border bg-white px-3 py-1.5 text-xs font-semibold ${occurrenceCancelled ? "border-[#9bae7d] text-[#245444] hover:bg-[#eff7d8]" : "border-[#d5a899] text-[#8b3c2a] hover:bg-[#fbefea]"}`} type="button" onClick={() => setRoutineDateStatus(item, occurrenceDate, !occurrenceCancelled)}>{occurrenceCancelled ? "Restore next class" : "Cancel next class"}</button>
+                        </>
+                      )}
+                      {type === "exams" && !isPastExam(item, now) && (
+                        <button className="min-h-9 rounded-lg border border-[#d5a899] bg-white px-3 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setExamStatus(item, item.status === "cancelled" ? "scheduled" : "cancelled")}>{item.status === "cancelled" ? "Restore" : "Cancel exam"}</button>
+                      )}
+                      <Link aria-label={`Edit ${item.courseTitle}`} className="inline-flex min-h-9 items-center rounded-lg border border-[#cbd4cb] bg-white px-3 py-1.5 text-xs font-semibold text-[#17392f] hover:bg-[#eff2e9]" to={`/${type}/edit/${item._id}`}>Edit</Link>
+                      <button aria-label={`Delete ${item.courseTitle}`} className="min-h-9 rounded-lg border border-[#d5a899] bg-white px-3 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setDeleteTarget(item)}>Delete</button>
+                    </div>
+                  )}
+
+                  {type === "routines" && isCurrentSchedule && timeChangeTarget?.routineId === item._id && timeChangeTarget.date === occurrenceDate && (
+                    <form className="mt-3 space-y-3 rounded-xl border border-[#e3e6df] bg-[#f8f9f4] p-3" onClick={(event) => event.stopPropagation()} onSubmit={(event) => { event.preventDefault(); saveTimeChange(item, occurrenceDate, timeChangeValues); }}>
+                      <p className="text-xs font-semibold text-[#63756d]">One-time change for {new Date(`${occurrenceDate}T00:00:00`).toLocaleDateString()}</p>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <label className="text-xs font-semibold text-[#354f45]">New start<input className="mt-1 block w-full rounded-lg border border-[#cbd4cb] bg-white px-2.5 py-2 text-sm" type="time" required value={timeChangeValues.startTime} onChange={(event) => setTimeChangeValues((current) => ({ ...current, startTime: event.target.value }))} /></label>
+                        <label className="text-xs font-semibold text-[#354f45]">New end<input className="mt-1 block w-full rounded-lg border border-[#cbd4cb] bg-white px-2.5 py-2 text-sm" type="time" required value={timeChangeValues.endTime} onChange={(event) => setTimeChangeValues((current) => ({ ...current, endTime: event.target.value }))} /></label>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button className="min-h-9 flex-1 rounded-lg bg-[#17392f] px-3 py-2 text-xs font-semibold text-white hover:bg-[#245444]" type="submit">Save change</button>
+                        <button className="min-h-9 rounded-lg border border-[#cbd4cb] bg-white px-3 py-2 text-xs font-semibold text-[#354f45] hover:bg-[#eff2e9]" type="button" onClick={() => setTimeChangeTarget(null)}>Close</button>
+                      </div>
+                    </form>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="workspace-panel mt-5 hidden overflow-x-auto rounded-[20px] md:block">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm">
               <caption className="sr-only">{resource.title} in table format</caption>
               <thead className="bg-[#e9eee4] text-xs uppercase tracking-wide text-[#354f45]">
@@ -571,6 +652,7 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
               })}
             </table>
           </div>
+          </>
         ) : (
           showPreviousNotices ? (
             <div className="mt-4 divide-y divide-[#d8ddd5] border-y border-[#d8ddd5]">
@@ -598,8 +680,8 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                   link={resource.link?.(item)}
                   linkLabel={resource.linkLabel}
                     actions={canManage ? <>
-                    <Link className="inline-flex min-h-7 items-center justify-center rounded-md border border-[#cbd4cb] bg-white/70 px-2.5 py-1 text-[11px] font-semibold leading-none text-[#245444] transition hover:bg-white" to={`/${type}/edit/${item._id}`}>Edit</Link>
-                    <button className="inline-flex min-h-7 items-center justify-center rounded-md border border-[#d5a899] bg-white/70 px-2.5 py-1 text-[11px] font-semibold leading-none text-[#8b3c2a] transition hover:bg-white" type="button" onClick={() => setDeleteTarget(item)}>Delete</button>
+                    <Link className="inline-flex min-h-9 items-center justify-center rounded-md border border-[#cbd4cb] bg-white/70 px-3 py-1.5 text-xs font-semibold leading-none text-[#245444] transition hover:bg-white sm:min-h-7 sm:px-2.5 sm:py-1 sm:text-[11px]" to={`/${type}/edit/${item._id}`}>Edit</Link>
+                    <button className="inline-flex min-h-9 items-center justify-center rounded-md border border-[#d5a899] bg-white/70 px-3 py-1.5 text-xs font-semibold leading-none text-[#8b3c2a] transition hover:bg-white sm:min-h-7 sm:px-2.5 sm:py-1 sm:text-[11px]" type="button" onClick={() => setDeleteTarget(item)}>Delete</button>
                   </> : null}
                 >
                   <CommentsPanel contentType="notice" contentId={item._id} />
@@ -625,7 +707,7 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
 
                 <div className="flex flex-wrap items-center gap-2">
                 <label className="sr-only" htmlFor="semester-switch">Semester</label>
-                <div className="relative min-w-[13rem] flex-1 sm:flex-none">
+                <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[13rem]">
                   <select
                     className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-[#d9e2d3] bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-[#245444] shadow-sm outline-none transition hover:border-[#17392f] focus:border-[#17392f] focus:ring-4 focus:ring-[#17392f]/10"
                     id="semester-switch"
@@ -637,13 +719,13 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                   <Icon className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-[#9aa79f]" name="chevron" />
                 </div>
 
-                {canManage && <div className="flex items-center gap-2">
+                {canManage && <div className="flex flex-wrap items-center gap-2">
                     <button className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-[#d9e2d3] bg-white px-3.5 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" type="button" onClick={() => openSemesterRename(activeSemester)}>Rename</button>
                     {!isLatestSemester && (
                       <button className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#17392f] px-3.5 text-xs font-bold text-[#d6ef79] transition hover:bg-[#245444]" type="button" onClick={() => makeSemesterCurrent(activeSemester)}>Set as latest</button>
                     )}
                   </div>}
-                <Link className="group ml-auto inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d9e2d3] bg-white px-3 py-2 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white" to="/routines/archive">
+                <Link className="group inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d9e2d3] bg-white px-3 py-2.5 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white sm:ml-auto sm:w-auto sm:py-2" to="/routines/archive">
                   Previous class schedule
                   <Icon className="size-3.5 transition-transform group-hover:translate-x-0.5" name="arrow" />
                 </Link>

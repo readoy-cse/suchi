@@ -52,13 +52,20 @@ export function UsersPage() {
           {loading ? <p className="p-6 text-sm text-[#63756d]" role="status">Loading users...</p> : filteredUsers.length === 0 ? <p className="p-6 text-sm text-[#63756d]">{users.length ? "No users match that search." : "No user accounts yet."}</p> : (
             <ul className="divide-y divide-[#e7eae4] px-3 sm:px-5">
               {filteredUsers.map((user) => <li key={user.id}>
-                <Link className="group flex min-h-[76px] flex-wrap items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-[#f5f7f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a75a3b] sm:gap-4 sm:px-3 md:grid md:grid-cols-[40px_minmax(110px,0.8fr)_minmax(150px,1.4fr)_150px_75px_65px] md:gap-4" to={`/users/${user.id}`}>
-                  <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#17392f] text-sm font-bold text-white">{user.name.trim().charAt(0).toUpperCase()}</span>
-                  <span className="max-w-48 truncate text-sm font-semibold text-[#17392f] md:max-w-none"><span className="mr-1 text-[10px] font-medium text-[#849189] md:hidden">Name</span>{user.name}</span>
-                  <span className="min-w-36 flex-1 truncate text-xs text-[#63756d] md:min-w-0"><span className="mr-1 text-[10px] font-medium text-[#849189] md:hidden">Email</span>{user.email}</span>
-                  <span className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-bold ${roleStyles[user.role] ?? "border-[#d8ddd5] bg-[#f4f4ef] text-[#354f45]"}`}><span className="mr-1 font-medium md:hidden">Role:</span>{roleLabels[user.role] ?? user.role}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${user.isActive ? "bg-[#e9eee4] text-[#245444]" : "bg-[#fbefea] text-[#8b3c2a]"}`}><span className="mr-1 font-medium md:hidden">Status:</span>{user.isActive ? "Active" : "Inactive"}</span>
-                  <span className="shrink-0 text-xs font-semibold text-[#63756d] group-hover:text-[#17392f]">Manage <span aria-hidden="true">→</span></span>
+                <Link className="group flex flex-col gap-2.5 rounded-lg px-2 py-3.5 transition-colors hover:bg-[#f5f7f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a75a3b] sm:px-3 md:grid md:min-h-[76px] md:grid-cols-[40px_minmax(110px,0.8fr)_minmax(150px,1.4fr)_150px_75px_65px] md:items-center md:gap-4 md:py-3" to={`/users/${user.id}`}>
+                  <div className="flex items-center gap-3 md:contents">
+                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#17392f] text-sm font-bold text-white">{user.name.trim().charAt(0).toUpperCase()}</span>
+                    <div className="min-w-0 flex-1 md:contents">
+                      <span className="block truncate text-sm font-semibold text-[#17392f]">{user.name}</span>
+                      <span className="block truncate text-xs text-[#63756d]">{user.email}</span>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-[#63756d] group-hover:text-[#17392f] md:hidden">Manage <span aria-hidden="true">→</span></span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pl-[52px] md:contents md:pl-0">
+                    <span className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-bold ${roleStyles[user.role] ?? "border-[#d8ddd5] bg-[#f4f4ef] text-[#354f45]"}`}>{roleLabels[user.role] ?? user.role}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-center text-[11px] font-semibold md:px-2 md:py-0.5 ${user.isActive ? "bg-[#e9eee4] text-[#245444]" : "bg-[#fbefea] text-[#8b3c2a]"}`}>{user.isActive ? "Active" : "Inactive"}</span>
+                  </div>
+                  <span className="hidden shrink-0 text-xs font-semibold text-[#63756d] group-hover:text-[#17392f] md:inline">Manage <span aria-hidden="true">→</span></span>
                 </Link>
               </li>)}
             </ul>
