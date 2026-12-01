@@ -26,14 +26,16 @@ describe("dashboard schedule summaries", () => {
     assert.equal(scheduleLabel(upcoming[0], now), "In progress");
   });
 
-  it("sorts future exams and omits past exams", () => {
-    const now = new Date(2026, 10, 9, 9, 0);
+  it("sorts future exams, keeps in-progress exams until endTime, and omits past exams", () => {
+    const now = new Date(2026, 10, 9, 9, 30);
     const upcoming = getUpcomingExams([
-      { _id: "later", date: "2026-11-12T00:00:00.000Z", startTime: "10:00" },
-      { _id: "sooner", date: "2026-11-10T00:00:00.000Z", startTime: "08:30" },
-      { _id: "past", date: "2026-11-08T00:00:00.000Z", startTime: "10:00" },
+      { _id: "later", date: "2026-11-12T00:00:00.000Z", startTime: "10:00", endTime: "12:00" },
+      { _id: "sooner", date: "2026-11-10T00:00:00.000Z", startTime: "08:30", endTime: "10:00" },
+      { _id: "in-progress", date: "2026-11-09T00:00:00.000Z", startTime: "09:00", endTime: "11:00" },
+      { _id: "past", date: "2026-11-08T00:00:00.000Z", startTime: "10:00", endTime: "11:30" },
     ], now);
 
-    assert.deepEqual(upcoming.map((item) => item._id), ["sooner", "later"]);
+    assert.deepEqual(upcoming.map((item) => item._id), ["in-progress", "sooner", "later"]);
+    assert.equal(scheduleLabel(upcoming[0], now), "In progress");
   });
 });

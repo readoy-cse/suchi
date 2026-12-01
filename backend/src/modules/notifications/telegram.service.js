@@ -15,7 +15,7 @@ export function formatTelegramMessage({ contentType, title, path, action, actorN
     if (details.courseCode) lines.push(`Course code: ${details.courseCode}`);
     if (details.examType) lines.push(`Exam: ${details.examType}`);
     if (details.date) lines.push(`Date: ${new Date(details.date).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}`);
-    if (details.startTime) lines.push(`Time: ${details.startTime}`);
+    if (details.startTime) lines.push(details.endTime ? `Time: ${details.startTime} - ${details.endTime}` : `Time: ${details.startTime}`);
     if (details.room) lines.push(`Room: ${details.room}`);
   } else if (contentType === "notice") {
     lines.push(updated ? "🔄 Announcement updated" : "📢 New announcement posted", `Title: ${subject}`);

@@ -48,6 +48,31 @@ describe("academic content validation", () => {
     assert.equal(result.success, false);
   });
 
+  it("accepts exam start and end times and rejects endTime earlier than startTime", () => {
+    const valid = examSchema.safeParse({
+      courseTitle: "Database Systems",
+      courseCode: "CSE-202",
+      examType: "Midterm",
+      date: "2026-12-15",
+      startTime: "09:00",
+      endTime: "11:00",
+      room: "Hall A",
+    });
+    const invalid = examSchema.safeParse({
+      courseTitle: "Database Systems",
+      courseCode: "CSE-202",
+      examType: "Midterm",
+      date: "2026-12-15",
+      startTime: "11:00",
+      endTime: "10:00",
+      room: "Hall A",
+    });
+
+    assert.equal(valid.success, true);
+    assert.equal(valid.data.endTime, "11:00");
+    assert.equal(invalid.success, false);
+  });
+
   it("accepts a notice with its required fields", () => {
     const result = noticeSchema.safeParse({
       title: "Library hours updated",

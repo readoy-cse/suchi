@@ -136,7 +136,11 @@ export function Field({ id, name, label, value = "", onChange, type = "text", re
         <FieldLabel htmlFor={id} icon={icon} label={label} required={required} />
         <SelectControl id={id} name={name} required={required} value={value} onChange={onChange}>
           <option disabled value="">Select {String(label).toLowerCase()}</option>
-          {options.map((option) => <option key={option} value={option}>{option}</option>)}
+          {options.map((option) => {
+            const optionValue = typeof option === "string" ? option : option.value;
+            const optionLabel = typeof option === "string" ? option : option.label;
+            return <option key={optionValue} value={optionValue}>{optionLabel}</option>;
+          })}
         </SelectControl>
         {hint && <p className="mt-1 text-[11px] text-[#9aa79f]">{hint}</p>}
       </div>

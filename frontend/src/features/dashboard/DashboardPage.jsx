@@ -97,7 +97,7 @@ function SpotlightCard({ item, now }) {
         <p className="mt-2 line-clamp-1 font-display text-sm font-bold leading-snug tracking-[-0.02em]">{item.courseTitle}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-[#17392f]/70">
           <span>{item.courseCode}</span>
-          <span className="inline-flex items-center gap-1"><Icon className="size-3.5" name="clock" />{isExam ? item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : `${item.startTime}–${item.endTime}`}</span>
+          <span className="inline-flex items-center gap-1"><Icon className="size-3.5" name="clock" />{isExam ? (item.endsAt ? `${item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}–${item.endsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) : `${item.startTime}–${item.endTime}`}</span>
           {item.room && <span className="inline-flex items-center gap-1"><Icon className="size-3.5" name="pin" />{item.room}</span>}
         </div>
         {progress !== null && (
@@ -178,7 +178,7 @@ function ExamList({ items, now }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#17392f]">{item.courseTitle}</p>
             <p className="mt-0.5 truncate text-xs text-[#718078]">
-              <span className="font-semibold text-[#a75a3b]">{item.examType}</span> · {item.courseCode} · {item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}{item.room ? ` · ${item.room}` : ""}
+              <span className="font-semibold text-[#a75a3b]">{item.examType}</span> · {item.courseCode} · {item.endsAt ? `${item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}–${item.endsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : item.startsAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}{item.room ? ` · ${item.room}` : ""}
             </p>
           </div>
           <span className="shrink-0 text-right text-[11px] font-bold text-[#a75a3b]">{scheduleLabel(item, now)}</span>

@@ -6,6 +6,9 @@ import { TelegramInvitePage } from "./features/auth/TelegramInvitePage.jsx";
 import { AccountPage } from "./features/auth/AccountPage.jsx";
 import { AcademicCollectionPage, AcademicDetailPage } from "./features/academics/AcademicCollectionPage.jsx";
 import { DashboardPage } from "./features/dashboard/DashboardPage.jsx";
+import { FacultyDetailPage } from "./features/faculty/FacultyDetailPage.jsx";
+import { FacultyFormPage } from "./features/faculty/FacultyFormPage.jsx";
+import { FacultyPage } from "./features/faculty/FacultyPage.jsx";
 import { NotificationLogsPage } from "./features/notifications/NotificationLogsPage.jsx";
 import { EventsPage, MySubmissionsPage, ReviewQueuePage, SubmissionDetailPage, SubmissionFormPage } from "./features/submissions/SubmissionPages.jsx";
 import { useAuth } from "./features/auth/useAuth.js";
@@ -103,6 +106,10 @@ export default function AppShell() {
         <Route path="/notices/:id" element={<ProtectedRoute><AcademicDetailPage type="notices" /></ProtectedRoute>} />
         <Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} />
         <Route path="/events/:id" element={<ProtectedRoute><SubmissionDetailPage /></ProtectedRoute>} />
+        <Route path="/faculty" element={<ProtectedRoute><FacultyPage /></ProtectedRoute>} />
+        <Route path="/faculty/create" element={<ProtectedRoute roles={["admin"]}><FacultyFormPage mode="create" /></ProtectedRoute>} />
+        <Route path="/faculty/edit/:id" element={<ProtectedRoute roles={["admin"]}><FacultyFormPage mode="edit" /></ProtectedRoute>} />
+        <Route path="/faculty/:id" element={<ProtectedRoute><FacultyDetailPage /></ProtectedRoute>} />
         <Route path="/contribute" element={<ProtectedRoute><SubmissionFormPage /></ProtectedRoute>} />
         <Route path="/submissions/mine" element={<ProtectedRoute><MySubmissionsPage /></ProtectedRoute>} />
         <Route path="/submissions/review" element={<ProtectedRoute roles={["admin", "cr"]}><ReviewQueuePage /></ProtectedRoute>} />

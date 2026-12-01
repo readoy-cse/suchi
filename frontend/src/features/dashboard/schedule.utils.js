@@ -69,7 +69,13 @@ function examOccurrence(exam, now) {
   const [year, month, day] = datePart.split("-").map(Number);
   const [hour, minute] = exam.startTime.split(":").map(Number);
   const startsAt = new Date(year, month - 1, day, hour, minute);
-  return startsAt > now ? { ...exam, startsAt } : null;
+  let endsAt = null;
+  if (timePattern.test(exam.endTime ?? "")) {
+    const [endHour, endMinute] = exam.endTime.split(":").map(Number);
+    endsAt = new Date(year, month - 1, day, endHour, endMinute);
+  }
+  const activeUntil = endsAt ?? startsAt;
+  return activeUntil > now ? { ...exam, startsAt, ...(endsAt ? { endsAt } : {}) } : null;
 }
 
 export function isPastExam(exam, now = new Date()) {
@@ -77,7 +83,8 @@ export function isPastExam(exam, now = new Date()) {
   const datePart = String(exam.date).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return false;
   const [year, month, day] = datePart.split("-").map(Number);
-  const [hour, minute] = exam.startTime.split(":").map(Number);
+  const targetTime = timePattern.test(exam.endTime ?? "") ? exam.endTime : exam.startTime;
+  const [hour, minute] = targetTime.split(":").map(Number);
   return new Date(year, month - 1, day, hour, minute) <= now;
 }
 

@@ -21,7 +21,7 @@ const demoRecords = [
   {
     Model: Exam,
     filter: { courseCode: "SUCHIDEMO101", examType: "Demo Midterm" },
-    value: { courseTitle: "Web Programming", courseCode: "SUCHIDEMO101", examType: "Demo Midterm", date: new Date("2026-12-10T00:00:00.000Z"), startTime: "10:00", room: "Exam Hall B", topics: ["Components", "Forms", "HTTP APIs"], suggestion: "Review the class exercises.", resourceUrl: "https://react.dev/learn" },
+    value: { courseTitle: "Web Programming", courseCode: "SUCHIDEMO101", examType: "Demo Midterm", date: new Date("2026-12-10T00:00:00.000Z"), startTime: "10:00", endTime: "12:00", room: "Exam Hall B", topics: ["Components", "Forms", "HTTP APIs"], suggestion: "Review the class exercises.", resourceUrl: "https://react.dev/learn" },
   },
   {
     Model: Notice,

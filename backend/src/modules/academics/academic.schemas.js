@@ -40,11 +40,15 @@ export const examSchema = z.object({
   examType: z.string().trim().min(2).max(40),
   date: z.coerce.date(),
   startTime: z.string().regex(timePattern, "Use a valid 24-hour time."),
+  endTime: z.string().regex(timePattern, "Use a valid 24-hour end time.").or(z.literal("")).optional().default(""),
   status: z.enum(["scheduled", "cancelled"]).optional(),
   room: z.string().trim().min(1).max(40),
   topics: z.array(z.string().trim().min(1).max(120)).max(40).optional().default([]),
   suggestion: z.string().trim().max(2000).optional().default(""),
   resourceUrl,
+}).refine((entry) => !entry.endTime || entry.startTime < entry.endTime, {
+  message: "End time must be later than start time.",
+  path: ["endTime"],
 });
 
 export const noticeSchema = z.object({

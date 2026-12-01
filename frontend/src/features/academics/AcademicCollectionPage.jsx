@@ -72,12 +72,13 @@ const resources = {
       { name: "examType", label: "Exam type", type: "select", options: ["Quiz", "Midterm", "Final", "Presentation", "Other"], required: true },
       { name: "date", label: "Date", type: "date", required: true },
       { name: "startTime", label: "Starts", type: "time", required: true },
+      { name: "endTime", label: "Ends", type: "time", required: true },
       { name: "room", label: "Room", required: true },
       { name: "topics", label: "Topics (one per line)", type: "textarea" },
       { name: "suggestion", label: "Study suggestions", type: "textarea" },
       { name: "resourceUrl", label: "Resource URL (optional)", type: "url" },
     ],
-    subtitle: (item) => [item.courseCode, new Date(item.date).toLocaleDateString(), item.startTime, item.room].filter(Boolean).join(" · "),
+    subtitle: (item) => [item.courseCode, new Date(item.date).toLocaleDateString(), item.endTime ? `${item.startTime}–${item.endTime}` : item.startTime, item.room].filter(Boolean).join(" · "),
     detail: (item) => [item.topics?.join(" · "), item.suggestion].filter(Boolean).join("\n"),
     link: (item) => item.resourceUrl,
     linkLabel: "Open exam resource",
@@ -379,7 +380,7 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
   const overviewMeta = type === "routines"
     ? [overviewItem?.courseCode, overviewItem?.day, overviewItem?.startTime, overviewItem?.room].filter(Boolean).join(" · ")
     : type === "exams"
-      ? [overviewItem?.examType, overviewItem?.date && new Date(overviewItem.date).toLocaleDateString(), overviewItem?.startTime, overviewItem?.room].filter(Boolean).join(" · ")
+      ? [overviewItem?.examType, overviewItem?.date && new Date(overviewItem.date).toLocaleDateString(), overviewItem?.endTime ? `${overviewItem.startTime}–${overviewItem.endTime}` : overviewItem?.startTime, overviewItem?.room].filter(Boolean).join(" · ")
       : [overviewItem?.category, overviewItem?.publishedAt && new Date(overviewItem.publishedAt).toLocaleDateString()].filter(Boolean).join(" · ");
   const overviewCount = type === "routines" ? upcomingClasses.length : type === "exams" ? upcomingExams.length : items.length;
   const overviewCountLabel = type === "routines" ? "upcoming classes this week" : type === "exams" ? "upcoming exams" : "published updates";
@@ -553,7 +554,7 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
                   <tr className={`cursor-pointer align-middle focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#a75a3b] ${highlighted ? "bg-[#fff1ec] hover:bg-[#fce5dc]" : "hover:bg-[#f4f6f0]"}`} onClick={() => navigate(`/${type}/${item._id}`)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate(`/${type}/${item._id}`); } }} tabIndex={0}>
                     <td className="px-4 py-4"><span className={`font-semibold ${highlighted ? "text-[#783322]" : "text-[#17392f]"}`}>{item.courseTitle}</span>{type === "exams" && item.status === "cancelled" && <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]"><span aria-hidden="true">!</span> Cancelled</span>}{type === "routines" && occurrenceCancelled && <span className="ml-2 inline-flex rounded-full border border-[#d9957d] bg-[#f7d7ca] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#782d1c]">Cancelled · {occurrence.startsAt.toLocaleDateString()}</span>}</td>
                     <td className="whitespace-nowrap px-4 py-4">{type === "routines" ? <><span>{item.day}</span>{occurrence && <span className="mt-1 block text-[11px] text-[#849189]">Next: {occurrence.startsAt.toLocaleDateString()}{occurrence.isTimeChanged ? " · one-week time change" : ""}</span>}</> : new Date(item.date).toLocaleDateString()}</td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[#63756d]">{type === "routines" ? `${occurrence?.startTime ?? item.startTime} - ${occurrence?.endTime ?? item.endTime}` : item.startTime}</td>
+                    <td className="whitespace-nowrap px-4 py-4 text-[#63756d]">{type === "routines" ? `${occurrence?.startTime ?? item.startTime} - ${occurrence?.endTime ?? item.endTime}` : (item.endTime ? `${item.startTime} - ${item.endTime}` : item.startTime)}</td>
                     <td className="px-4 py-4">{item.room}</td>
                     {canManage && (type !== "routines" || isCurrentSchedule) && <td className="px-4 py-4"><div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>{type === "routines" && occurrence && <><button className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold text-[#245444] hover:bg-[#eff2e9]" type="button" onClick={() => openTimeChange(item, occurrence)}>{occurrence.isTimeChanged ? "Edit one-week time" : "Change this week's time"}</button>{occurrence.isTimeChanged && <button className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold text-[#63756d] hover:bg-[#eff2e9]" type="button" onClick={() => saveTimeChange(item, occurrenceDate, null)}>Use regular time</button>}<button className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold ${occurrenceCancelled ? "border-[#9bae7d] text-[#245444] hover:bg-[#eff7d8]" : "border-[#d5a899] text-[#8b3c2a] hover:bg-[#fbefea]"}`} type="button" onClick={() => setRoutineDateStatus(item, occurrenceDate, !occurrenceCancelled)}>{occurrenceCancelled ? "Restore next class" : "Cancel next class"}</button></>}{type === "exams" && !isPastExam(item, now) && <button className="rounded-md border border-[#d5a899] px-2.5 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setExamStatus(item, item.status === "cancelled" ? "scheduled" : "cancelled")}>{item.status === "cancelled" ? "Restore" : "Cancel exam"}</button>}<Link aria-label={`Edit ${item.courseTitle}`} className="rounded-md border border-[#cbd4cb] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#eff2e9]" to={`/${type}/edit/${item._id}`}>Edit</Link><button aria-label={`Delete ${item.courseTitle}`} className="rounded-md border border-[#d5a899] px-2.5 py-1.5 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" type="button" onClick={() => setDeleteTarget(item)}>Delete</button></div></td>}
                   </tr>
