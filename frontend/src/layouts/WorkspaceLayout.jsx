@@ -76,9 +76,10 @@ export function WorkspaceLayout({ children }) {
             <NavLink className={navClass} to="/exams">Exams</NavLink>
             <NavLink className={navClass} to="/notices">Notices</NavLink>
             <NavLink className={navClass} to="/events">Events</NavLink>
+            <NavLink className={navClass} to="/faculty">Faculty</NavLink>
             {canManage && (
               <>
-                <button aria-expanded={manageOpen} aria-haspopup="true" className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[#eff2e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${manageOpen ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} onClick={(event) => { positionMenu(event, 224, user.role === "admin" ? 330 : 270); setManageOpen((open) => !open); setProfileOpen(false); }} type="button">
+                <button aria-expanded={manageOpen} aria-haspopup="true" className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[#eff2e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${manageOpen ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} onClick={(event) => { positionMenu(event, 224, user.role === "admin" ? 380 : 270); setManageOpen((open) => !open); setProfileOpen(false); }} type="button">
                   {user.role === "admin" ? "Admin" : "Class Rep"}{pendingCount > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#b6422d] px-1 text-[10px] font-extrabold leading-none text-white">{pendingCount > 9 ? "9+" : pendingCount}</span>} <svg aria-hidden="true" className={`transition-transform ${manageOpen ? "rotate-180" : ""}`} fill="none" height="12" viewBox="0 0 12 12" width="12"><path d="m2.5 4.5 3.5 3 3.5-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/></svg>
                 </button>
                 {manageOpen && <div className="fixed z-[100] w-56 rounded-xl border border-[#d8ddd5] bg-[#fbfbf8] p-2 shadow-xl" style={menuPosition}>
@@ -86,6 +87,7 @@ export function WorkspaceLayout({ children }) {
                   <NavLink onClick={closeManageMenu} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/routines/create">Class routine</NavLink>
                   <NavLink onClick={closeManageMenu} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/exams/create">Exam schedule</NavLink>
                   <NavLink onClick={closeManageMenu} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/notices/create">Notice</NavLink>
+                  {user.role === "admin" && <NavLink onClick={closeManageMenu} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/faculty/create">Faculty member</NavLink>}
                   <NavLink onClick={closeManageMenu} className={({ isActive }) => `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/submissions/review"><span>Review submissions</span>{pendingCount > 0 && <span className="rounded-full bg-[#b6422d] px-2 py-0.5 text-[10px] font-bold text-white">{pendingCount > 9 ? "9+" : pendingCount}</span>}</NavLink>
                   <NavLink onClick={closeManageMenu} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#eff2e9] ${isActive ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} to="/notifications">Telegram delivery</NavLink>
                   {user.role === "admin" && <NavLink onClick={closeManageMenu} className={({ isActive }) => `mt-2 block border-t border-[#e3e6df] px-3 py-3 text-sm font-semibold hover:bg-[#eff2e9] ${isActive ? "text-[#17392f]" : "text-[#354f45]"}`} to="/users">Manage users</NavLink>}
@@ -111,10 +113,12 @@ export function WorkspaceLayout({ children }) {
             <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/exams">Exams</NavLink>
             <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notices">Notices</NavLink>
             <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/events">Events</NavLink>
+            <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/faculty">Faculty</NavLink>
             {canManage && <>
               <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/routines/create">Create class</NavLink>
               <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/exams/create">Create exam</NavLink>
               <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notices/create">Create notice</NavLink>
+              {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/faculty/create">Add faculty</NavLink>}
               <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/submissions/review">Review submissions{pendingCount > 0 ? ` (${pendingCount})` : ""}</NavLink>
               <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/notifications">Telegram delivery</NavLink>
               {user.role === "admin" && <NavLink onClick={() => setMobileMenuOpen(false)} className={mobileNavClass} to="/users">Manage users</NavLink>}

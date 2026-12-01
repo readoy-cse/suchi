@@ -7,6 +7,7 @@ const examSchema = new mongoose.Schema(
     examType: { type: String, required: true, trim: true, maxlength: 40 },
     date: { type: Date, required: true },
     startTime: { type: String, required: true },
+    endTime: { type: String, default: "" },
     status: { type: String, enum: ["scheduled", "cancelled"], default: "scheduled" },
     room: { type: String, required: true, trim: true, maxlength: 40 },
     topics: { type: [String], default: [] },

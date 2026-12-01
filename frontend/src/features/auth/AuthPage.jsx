@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./useAuth.js";
 
@@ -7,8 +7,13 @@ export function AuthPage({ mode }) {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const [values, setValues] = useState({ name: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setShowPassword(false);
+  }, [mode]);
 
   function updateField(event) {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -68,7 +73,30 @@ export function AuthPage({ mode }) {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="password">Password</label>
-              <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="password" name="password" type="password" autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 8 : undefined} maxLength={72} required value={values.password} onChange={updateField} />
+              <div className="relative">
+                <input className="w-full rounded-lg border border-[#cbd4cb] bg-white py-3 pl-3.5 pr-11 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 8 : undefined} maxLength={72} required value={values.password} onChange={updateField} />
+                <button
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-[#63756d] transition hover:bg-[#eff2e9] hover:text-[#17392f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245444]"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  type="button"
+                >
+                  {showPassword ? (
+                    <svg aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24">
+                      <path d="M3 3l18 18" />
+                      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                      <path d="M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-4.1 4.9" />
+                      <path d="M6.6 6.6C3.9 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1" />
+                    </svg>
+                  ) : (
+                    <svg aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" viewBox="0 0 24 24">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
               {isRegister && <p className="mt-1.5 text-xs text-[#849189]">Use at least 8 characters.</p>}
             </div>
             {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
