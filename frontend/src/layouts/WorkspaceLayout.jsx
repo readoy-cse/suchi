@@ -89,7 +89,7 @@ export function WorkspaceLayout({ children }) {
             {canManage && (
               <>
                 <button aria-expanded={manageOpen} aria-haspopup="true" className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[#eff2e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a75a3b] ${manageOpen ? "bg-[#eff2e9] text-[#17392f]" : "text-[#354f45]"}`} onClick={(event) => { positionMenu(event, 224, user.role === "admin" ? 380 : 270); setManageOpen((open) => !open); setProfileOpen(false); }} type="button">
-                  {user.role === "admin" ? "Admin" : "Class Rep"}{pendingCount > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#b6422d] px-1 text-[10px] font-extrabold leading-none text-white">{pendingCount > 9 ? "9+" : pendingCount}</span>} <svg aria-hidden="true" className={`transition-transform ${manageOpen ? "rotate-180" : ""}`} fill="none" height="12" viewBox="0 0 12 12" width="12"><path d="m2.5 4.5 3.5 3 3.5-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/></svg>
+                  {user.role === "admin" ? "Admin" : "CR"}{pendingCount > 0 && <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#b6422d] px-1 text-[10px] font-extrabold leading-none text-white">{pendingCount > 9 ? "9+" : pendingCount}</span>} <svg aria-hidden="true" className={`transition-transform ${manageOpen ? "rotate-180" : ""}`} fill="none" height="12" viewBox="0 0 12 12" width="12"><path d="m2.5 4.5 3.5 3 3.5-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"/></svg>
                 </button>
                 {manageOpen && <div className="fixed z-[100] w-56 rounded-xl border border-[#d8ddd5] bg-[#fbfbf8] p-2 shadow-xl" style={menuPosition}>
                   <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-[#63756d]">Create new</p>
@@ -148,7 +148,7 @@ export function WorkspaceLayout({ children }) {
 
               {canManage && (
                 <div className="border-t border-[#e7eae4] pt-4">
-                  <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a75a3b]">{user.role === "admin" ? "Admin" : "Class Rep"}</p>
+                  <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a75a3b]">{user.role === "admin" ? "Admin" : "CR"}</p>
                   <div className="space-y-0.5">
                     <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/routines/create">Create class routine</NavLink>
                     <NavLink onClick={() => setMobileMenuOpen(false)} className={sidebarLinkClass} to="/exams/create">Create exam schedule</NavLink>
