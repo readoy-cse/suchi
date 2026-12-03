@@ -12,6 +12,7 @@ import { FacultyPage } from "./features/faculty/FacultyPage.jsx";
 import { NotificationLogsPage } from "./features/notifications/NotificationLogsPage.jsx";
 import { EventsPage, MySubmissionsPage, ReviewQueuePage, SubmissionDetailPage, SubmissionFormPage } from "./features/submissions/SubmissionPages.jsx";
 import { useAuth } from "./features/auth/useAuth.js";
+import { MembersPage } from "./features/users/MembersPage.jsx";
 import { UserDetailPage, UsersPage } from "./features/users/UsersPage.jsx";
 import { TeamPage } from "./features/team/TeamPage.jsx";
 
@@ -114,6 +115,7 @@ export default function AppShell() {
         <Route path="/submissions/mine" element={<ProtectedRoute><MySubmissionsPage /></ProtectedRoute>} />
         <Route path="/submissions/review" element={<ProtectedRoute roles={["admin", "cr"]}><ReviewQueuePage /></ProtectedRoute>} />
         <Route path="/notifications" element={<ProtectedRoute roles={["admin", "cr"]}><NotificationLogsPage /></ProtectedRoute>} />
+        <Route path="/members" element={<ProtectedRoute roles={["admin", "cr"]}><MembersPage /></ProtectedRoute>} />
         <Route path="/users" element={<ProtectedRoute roles={["admin"]}><UsersPage /></ProtectedRoute>} />
         <Route path="/users/:id" element={<ProtectedRoute roles={["admin"]}><UserDetailPage /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth.js";
 import { CommentsPanel } from "../comments/CommentsPanel.jsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.jsx";
 import { api } from "../../lib/api.js";
-import { Field, FieldGroup, FormAlerts, FormShell, Icon, SubmitBar } from "../../components/form/FormKit.jsx";
+import { BackLink, Field, FieldGroup, FormAlerts, FormShell, Icon, SubmitBar } from "../../components/form/FormKit.jsx";
 import { FeedCard } from "../../components/FeedCard.jsx";
 
 const submissionTypes = ["event", "news", "suggestion"];
@@ -155,7 +155,7 @@ export function SubmissionDetailPage() {
 
   return <WorkspaceLayout>
     <main className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
-      <Link className="text-sm font-semibold text-[#245444] underline underline-offset-4" to="/events">Back to events</Link>
+      <BackLink to="/events">Back to events</BackLink>
       {loading ? <p className="py-12 text-sm text-[#63756d]" role="status">Loading details...</p> : error ? <p className="mt-6 text-sm text-red-700" role="alert">{error}</p> : item && <>
         <header className="mt-6 border-b border-[#d8ddd5] pb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a75a3b]">Class community · {item.type}</p>

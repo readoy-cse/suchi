@@ -24,6 +24,18 @@ const ICONS = {
   bulb: <><path d="M9 17h6M10 21h4" /><path d="M12 3a6 6 0 0 1 3.5 10.9V17h-7v-3.1A6 6 0 0 1 12 3Z" /></>,
 };
 
+export function BackLink({ to, children }) {
+  return (
+    <Link
+      className="group inline-flex items-center gap-1.5 rounded-full border border-[#e1e6dc] bg-white px-3.5 py-2 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#a75a3b] focus:ring-offset-2"
+      to={to}
+    >
+      <Icon className="size-3.5 transition-transform group-hover:-translate-x-0.5" name="back" />
+      {children}
+    </Link>
+  );
+}
+
 export function Icon({ name, className = "size-[15px]" }) {
   const glyph = ICONS[name];
   if (!glyph) return null;

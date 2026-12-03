@@ -10,6 +10,7 @@ export const userRouter = Router();
 const roleSchema = z.object({ role: z.enum(["admin", "cr", "student"]) });
 const statusSchema = z.object({ isActive: z.boolean() });
 const passwordSchema = z.object({ password: z.string().min(8).max(72) });
+const crRequestSchema = z.object({ decision: z.enum(["approved", "rejected"]) });
 
 function validId(id) {
   return mongoose.isValidObjectId(id);
@@ -47,6 +48,28 @@ userRouter.patch("/:id/role", async (request, response) => {
   }
 
   user.role = parsed.data.role;
+  if (parsed.data.role === "cr" && user.crRequestStatus === "pending") {
+    user.crRequestStatus = "approved";
+  }
+  await user.save();
+  return response.json({ user: publicUser(user) });
+});
+
+userRouter.patch("/:id/cr-request", async (request, response) => {
+  if (!validId(request.params.id)) return response.status(400).json({ message: "Invalid user id." });
+  const parsed = crRequestSchema.safeParse(request.body);
+  if (!parsed.success) return response.status(400).json({ message: "Choose a valid review decision." });
+
+  const user = await User.findById(request.params.id);
+  if (!user) return response.status(404).json({ message: "User not found." });
+  if (user.crRequestStatus !== "pending") {
+    return response.status(409).json({ message: "This user does not have a pending CR request." });
+  }
+
+  user.crRequestStatus = parsed.data.decision;
+  if (parsed.data.decision === "approved") {
+    user.role = "cr";
+  }
   await user.save();
   return response.json({ user: publicUser(user) });
 });

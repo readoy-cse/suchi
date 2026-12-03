@@ -19,7 +19,9 @@ export async function requireAuth(request, response, next) {
   }
 
   try {
-    const user = await User.findById(payload.sub).select("_id name email role isActive createdAt updatedAt");
+    const user = await User.findById(payload.sub).select(
+      "_id name email role isActive studentId department batch section requestedRole crRequestStatus lastViewedMembersAt lastLoginAt createdAt updatedAt",
+    );
     if (!user || !user.isActive) {
       clearSessionCookie(response);
       return response.status(401).json({ message: "This account is unavailable." });

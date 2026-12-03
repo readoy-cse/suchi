@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { WorkspaceLayout } from "../../layouts/WorkspaceLayout.jsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.jsx";
+import { BackLink } from "../../components/form/FormKit.jsx";
 import { api } from "../../lib/api.js";
 
 const roles = ["student", "cr", "admin"];
@@ -17,6 +18,7 @@ export function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [onlyCrRequests, setOnlyCrRequests] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -27,8 +29,13 @@ export function UsersPage() {
     return () => { active = false; };
   }, []);
 
+  const crRequestCount = users.filter((user) => user.crRequestStatus === "pending").length;
   const query = search.trim().toLowerCase();
-  const filteredUsers = users.filter((user) => !query || `${user.name} ${user.email}`.toLowerCase().includes(query));
+  const filteredUsers = users.filter((user) => {
+    if (onlyCrRequests && user.crRequestStatus !== "pending") return false;
+    if (!query) return true;
+    return `${user.name} ${user.email} ${user.studentId ?? ""} ${user.department ?? ""} ${user.batch ?? ""} ${user.section ?? ""}`.toLowerCase().includes(query);
+  });
 
   return (
     <WorkspaceLayout>
@@ -41,10 +48,21 @@ export function UsersPage() {
         <div className="workspace-panel mt-6 overflow-hidden rounded-[20px]">
           <div className="flex flex-wrap items-center justify-between gap-4 bg-[#eaf0e8] p-4 sm:px-6 sm:py-5">
             <div><h2 className="text-base font-semibold">All accounts</h2><p className="mt-1 text-xs text-[#63756d]">Choose an account to view or manage it.</p>{!loading && <p className="mt-1 text-xs font-medium text-[#245444]">{filteredUsers.length} {filteredUsers.length === 1 ? "account" : "accounts"}{search && ` matching “${search}”`}</p>}</div>
-            <div className="relative w-full sm:max-w-sm">
-              <label className="sr-only" htmlFor="user-search">Search users</label>
-              <svg aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#849189]" fill="none" height="18" viewBox="0 0 24 24" width="18"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7"/></svg>
-              <input className="w-full rounded-lg border border-[#cbd4cb] bg-white py-2.5 pl-10 pr-3.5 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="user-search" placeholder="Search by name or email" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              {crRequestCount > 0 && (
+                <button
+                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${onlyCrRequests ? "border-[#17392f] bg-[#17392f] text-[#d6ef79]" : "border-[#e8d6a6] bg-[#fbf4df] text-[#795c18] hover:bg-[#f7ecc8]"}`}
+                  onClick={() => setOnlyCrRequests((active) => !active)}
+                  type="button"
+                >
+                  CR requests ({crRequestCount})
+                </button>
+              )}
+              <div className="relative w-full sm:w-64">
+                <label className="sr-only" htmlFor="user-search">Search users</label>
+                <svg aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#849189]" fill="none" height="18" viewBox="0 0 24 24" width="18"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7"/></svg>
+                <input className="w-full rounded-lg border border-[#cbd4cb] bg-white py-2.5 pl-10 pr-3.5 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="user-search" placeholder="Search name, ID, or email" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+              </div>
             </div>
           </div>
           {!loading && !error && <div className="flex items-center justify-between border-b border-[#e7eae4] px-4 py-3 text-xs text-[#63756d] sm:px-6"><span>{search ? "Search results" : "All users"}</span><span className="font-semibold text-[#354f45]">{filteredUsers.length} {filteredUsers.length === 1 ? "user" : "users"}</span></div>}
@@ -56,8 +74,15 @@ export function UsersPage() {
                   <div className="flex items-center gap-3 md:contents">
                     <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#17392f] text-sm font-bold text-white">{user.name.trim().charAt(0).toUpperCase()}</span>
                     <div className="min-w-0 flex-1 md:contents">
-                      <span className="block truncate text-sm font-semibold text-[#17392f]">{user.name}</span>
-                      <span className="block truncate text-xs text-[#63756d]">{user.email}</span>
+                      <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[#17392f]">
+                        <span className="truncate">{user.name}</span>
+                        {user.crRequestStatus === "pending" && (
+                          <span className="rounded-full border border-[#e8d6a6] bg-[#fbf4df] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#795c18]">CR request</span>
+                        )}
+                      </span>
+                      <span className="block truncate text-xs text-[#63756d]">
+                        {user.email}{user.studentId ? ` · ID ${user.studentId}` : ""}
+                      </span>
                     </div>
                     <span className="shrink-0 text-xs font-semibold text-[#63756d] group-hover:text-[#17392f] md:hidden">Manage <span aria-hidden="true">→</span></span>
                   </div>
@@ -119,8 +144,14 @@ export function UserDetailPage() {
           body: JSON.stringify(pendingAction.body),
         });
         setUser(updatedUser);
-        if (pendingAction.type === "role") setRoleDraft(updatedUser.role);
-        setMessage(pendingAction.type === "role" ? "Role change saved." : `Account ${updatedUser.isActive ? "activated" : "deactivated"}.`);
+        setRoleDraft(updatedUser.role);
+        setMessage(
+          pendingAction.type === "cr-request"
+            ? (pendingAction.body.decision === "approved" ? "CR request approved." : "CR request cancelled. Account continues as regular Student.")
+            : pendingAction.type === "role"
+              ? "Role change saved."
+              : `Account ${updatedUser.isActive ? "activated" : "deactivated"}.`,
+        );
       }
       setPendingAction(null);
     } catch (actionError) {
@@ -134,7 +165,16 @@ export function UserDetailPage() {
 
   const confirmation = pendingAction?.type === "role"
     ? { title: "Confirm role change", message: `Change ${user?.name}'s role to ${pendingAction.body.role.toUpperCase()}? This will be saved to the account.`, confirmLabel: "Save role", danger: false }
-    : pendingAction?.type === "status"
+    : pendingAction?.type === "cr-request"
+      ? {
+          title: pendingAction.body.decision === "approved" ? "Approve Class Representative request" : "Cancel Class Representative request",
+          message: pendingAction.body.decision === "approved"
+            ? `Promote ${user?.name} to Class Representative (CR)? They will gain class management and member directory access.`
+            : `Cancel ${user?.name}'s Class Representative request? They will continue as a regular Student.`,
+          confirmLabel: pendingAction.body.decision === "approved" ? "Make CR" : "Cancel CR request",
+          danger: pendingAction.body.decision !== "approved",
+        }
+      : pendingAction?.type === "status"
       ? { title: `Confirm ${pendingAction.body.isActive ? "account activation" : "account deactivation"}`, message: `${pendingAction.body.isActive ? "Activate" : "Deactivate"} ${user?.name}'s account?`, confirmLabel: pendingAction.body.isActive ? "Activate account" : "Deactivate account" }
       : pendingAction?.type === "password"
         ? { title: "Confirm password change", message: `Set a new password for ${user?.name}? They will need to use it the next time they sign in.`, confirmLabel: "Change password" }
@@ -143,7 +183,7 @@ export function UserDetailPage() {
   return (
     <WorkspaceLayout>
       <main className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-        <Link className="text-sm font-semibold text-[#245444] underline underline-offset-4" to="/users">Back to user list</Link>
+        <BackLink to="/users">Back to user list</BackLink>
         {error && <p className="mt-5 rounded-lg border border-[#e4b7aa] bg-[#fbefea] px-4 py-3 text-sm text-[#8b3c2a]" role="alert">{error}</p>}
         {message && <p className="mt-5 rounded-lg border border-[#cbd4cb] bg-[#eff2e9] px-4 py-3 text-sm text-[#245444]" role="status">{message}</p>}
         {loading ? <p className="py-12 text-sm text-[#63756d]" role="status">Loading account...</p> : user && <>
@@ -153,9 +193,30 @@ export function UserDetailPage() {
           </header>
 
           <section className="workspace-panel mt-4 rounded-[20px] p-5 sm:p-6" aria-label="Account details and settings">
+            {user.crRequestStatus === "pending" && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e8d6a6] bg-[#fbf4df] p-4">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#795c18]">Pending CR request</p>
+                  <p className="mt-1 text-sm font-semibold text-[#17392f]">{user.name} requested to register as Class Representative.</p>
+                  {(user.department || user.batch || user.section) && (
+                    <p className="mt-0.5 text-xs text-[#795c18]">
+                      {[user.department, user.batch && `Batch ${user.batch}`, user.section && `Sec ${user.section}`].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button className="rounded-lg bg-[#17392f] px-3.5 py-2 text-xs font-bold text-[#d6ef79] hover:bg-[#245444]" onClick={() => setPendingAction({ type: "cr-request", body: { decision: "approved" } })} type="button">Make CR</button>
+                  <button className="rounded-lg border border-[#d5a899] bg-white px-3.5 py-2 text-xs font-semibold text-[#8b3c2a] hover:bg-[#fbefea]" onClick={() => setPendingAction({ type: "cr-request", body: { decision: "rejected" } })} type="button">Cancel CR request</button>
+                </div>
+              </div>
+            )}
             <dl className="grid gap-5 border-b border-[#e3e6df] pb-6 sm:grid-cols-2">
               <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Role</dt><dd className="mt-1 text-sm font-semibold">{user.role.toUpperCase()}</dd></div>
               <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Joined</dt><dd className="mt-1 text-sm">{new Date(user.createdAt).toLocaleString()}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Student ID</dt><dd className="mt-1 font-mono text-sm">{user.studentId || "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Department</dt><dd className="mt-1 text-sm">{user.department || "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Batch</dt><dd className="mt-1 text-sm">{user.batch || "—"}</dd></div>
+              <div><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Section</dt><dd className="mt-1 text-sm">{user.section || "—"}</dd></div>
               <div className="sm:col-span-2"><dt className="text-xs font-semibold uppercase tracking-wide text-[#63756d]">Account ID</dt><dd className="mt-1 break-all font-mono text-xs text-[#63756d]">{user.id}</dd></div>
             </dl>
 

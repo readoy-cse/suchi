@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { WorkspaceLayout } from "../../layouts/WorkspaceLayout.jsx";
+import { ACADEMIC_DEPARTMENTS } from "./academic.constants.js";
 import { useAuth } from "./useAuth.js";
 
 export function AccountPage() {
   const { user, updateAccount } = useAuth();
   const [name, setName] = useState(user.name);
+  const [studentId, setStudentId] = useState(user.studentId ?? "");
+  const [department, setDepartment] = useState(user.department ?? "");
+  const [batch, setBatch] = useState(user.batch ?? "");
+  const [section, setSection] = useState(user.section ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -20,8 +25,12 @@ export function AccountPage() {
     try {
       const details = { currentPassword };
       if (name.trim() !== user.name) details.name = name.trim();
+      if (studentId.trim().toUpperCase() !== (user.studentId ?? "")) details.studentId = studentId.trim();
+      if (department !== (user.department ?? "") && department) details.department = department;
+      if (batch.trim().toUpperCase() !== (user.batch ?? "")) details.batch = batch.trim();
+      if (section.trim().toUpperCase() !== (user.section ?? "")) details.section = section.trim();
       if (newPassword) details.newPassword = newPassword;
-      if (Object.keys(details).length === 1) throw new Error("Change your name or enter a new password.");
+      if (Object.keys(details).length === 1) throw new Error("Make a change before saving.");
       await updateAccount(details);
       setCurrentPassword("");
       setNewPassword("");
@@ -41,14 +50,44 @@ export function AccountPage() {
         <p className="mt-2 text-sm text-[#63756d]">Update your profile name or change your password.</p>
 
         <form className="workspace-panel mt-6 space-y-5 rounded-[20px] p-5 sm:p-6" onSubmit={handleSubmit}>
+          {user.crRequestStatus === "pending" && (
+            <p className="rounded-xl border border-[#e8d6a6] bg-[#fbf4df] px-4 py-3 text-xs font-medium text-[#795c18]">
+              Your Class Representative request is pending Admin approval. You currently have Student access.
+            </p>
+          )}
           <div>
             <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-email">Email address</label>
             <input className="w-full rounded-lg border border-[#d8ddd5] bg-[#f4f4ef] px-3.5 py-3 text-sm text-[#63756d]" id="account-email" readOnly value={user.email} />
             <p className="mt-1 text-xs text-[#63756d]">Email address cannot be changed here.</p>
           </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-name">Display name</label>
+              <input autoComplete="name" className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-name" maxLength={80} minLength={2} required value={name} onChange={(event) => setName(event.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-student-id">Student ID number</label>
+              <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-student-id" maxLength={40} placeholder="e.g. 2252091086" value={studentId} onChange={(event) => setStudentId(event.target.value)} />
+            </div>
+          </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-name">Display name</label>
-            <input autoComplete="name" className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-name" maxLength={80} minLength={2} required value={name} onChange={(event) => setName(event.target.value)} />
+            <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-department">Department</label>
+            <select className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-department" value={department} onChange={(event) => setDepartment(event.target.value)}>
+              <option value="">Select department</option>
+              {ACADEMIC_DEPARTMENTS.map((entry) => (
+                <option key={entry} value={entry}>{entry}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-batch">Batch</label>
+              <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-batch" maxLength={20} placeholder="e.g. 58" value={batch} onChange={(event) => setBatch(event.target.value)} />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-semibold" htmlFor="account-section">Section</label>
+              <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm" id="account-section" maxLength={20} placeholder="e.g. A" value={section} onChange={(event) => setSection(event.target.value)} />
+            </div>
           </div>
           <div className="border-t border-[#e3e6df] pt-5">
             <h2 className="text-base font-semibold">Change password</h2>
