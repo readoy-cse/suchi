@@ -5,7 +5,7 @@ import { useAuth } from "../auth/useAuth.js";
 import { CommentsPanel } from "../comments/CommentsPanel.jsx";
 import { ConfirmDialog } from "../../components/ConfirmDialog.jsx";
 import { api } from "../../lib/api.js";
-import { Field, FieldGroup, FormAlerts, FormShell, Icon, SemesterField, SubmitBar } from "../../components/form/FormKit.jsx";
+import { BackLink, Field, FieldGroup, FormAlerts, FormShell, Icon, SemesterField, SubmitBar } from "../../components/form/FormKit.jsx";
 import { FeedCard } from "../../components/FeedCard.jsx";
 import { getNextClassOccurrence, getSemesterOptions, getUpcomingClasses, getUpcomingExams, isPastExam, scheduleLabel } from "../dashboard/schedule.utils.js";
 
@@ -412,9 +412,9 @@ export function AcademicCollectionPage({ type, mode = "list" }) {
           <div>
             <h1 className="font-display text-3xl font-semibold sm:text-4xl">{type === "routines" && mode === "archive" ? "Previous class schedule" : resource.title}</h1>
             <p className="mt-2 text-sm leading-6 text-[#63756d]">{type === "routines" && mode === "archive" ? (showArchiveIndex ? "Choose a semester to view its class schedule." : `Archived semester: ${activeSemester}`) : resource.description}</p>
-            {type === "routines" && mode === "archive" && <div className="mt-2 flex flex-wrap gap-4">
-              <Link className="text-sm font-semibold text-[#245444] underline underline-offset-4" to={showArchiveIndex ? "/routines" : "/routines/archive"}>{showArchiveIndex ? "Back to latest schedule" : "All previous semesters"}</Link>
-              {!showArchiveIndex && canManage && <button className="text-sm font-semibold text-[#245444] underline underline-offset-4" type="button" onClick={() => openSemesterRename(activeSemester)}>Rename semester</button>}
+            {type === "routines" && mode === "archive" && <div className="mt-3 flex flex-wrap items-center gap-3">
+              <BackLink to={showArchiveIndex ? "/routines" : "/routines/archive"}>{showArchiveIndex ? "Back to latest schedule" : "All previous semesters"}</BackLink>
+              {!showArchiveIndex && canManage && <button className="text-xs font-semibold text-[#245444] underline underline-offset-4" type="button" onClick={() => openSemesterRename(activeSemester)}>Rename semester</button>}
             </div>}
           </div>
           <span className="text-sm text-[#63756d]">{type === "routines" && showArchiveIndex ? Math.max(0, semesterOptions.length - 1) : type === "routines" ? visibleItems.length : items.length} {type === "routines" && showArchiveIndex ? "previous semesters" : type === "routines" ? (visibleItems.length === 1 ? "class" : "classes") : items.length === 1 ? "item" : "items"}</span>
@@ -791,7 +791,7 @@ export function AcademicDetailPage({ type }) {
   return (
     <WorkspaceLayout>
       <main className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-        <Link className="text-sm font-semibold text-[#245444] underline underline-offset-4" to={`/${type}`}>Back to {resource.title.toLowerCase()}</Link>
+        <BackLink to={`/${type}`}>Back to {resource.title.toLowerCase()}</BackLink>
         {loading ? <p className="py-12 text-sm text-[#63756d]" role="status">Loading details...</p> : error && !item ? <p className="mt-6 text-sm text-red-700" role="alert">{error}</p> : item && <>
           <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b border-[#d8ddd5] pb-6">
             <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a75a3b]">{resource.title}</p><h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">{item.courseTitle ?? item.title}</h1><p className="mt-2 text-sm text-[#63756d]">{resource.subtitle(item)}</p></div>

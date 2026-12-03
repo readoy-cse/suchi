@@ -11,6 +11,7 @@ import { notificationRouter } from "./modules/notifications/notification.routes.
 import { commentRouter } from "./modules/comments/comment.routes.js";
 import { facultyRouter } from "./modules/faculty/faculty.routes.js";
 import { submissionRouter } from "./modules/submissions/submission.routes.js";
+import { memberRouter } from "./modules/users/member.routes.js";
 import { userRouter } from "./modules/users/user.routes.js";
 import { healthRouter } from "./routes/health.js";
 import { publicConfigRouter } from "./routes/public-config.js";
@@ -25,6 +26,7 @@ app.use(express.json({ limit: "32kb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/config", publicConfigRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/members", memberRouter);
 app.use("/api/users", userRouter);
 app.use("/api/routines", routineRouter);
 app.use("/api/exams", examRouter);

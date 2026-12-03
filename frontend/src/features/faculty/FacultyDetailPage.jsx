@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "../../components/ConfirmDialog.jsx";
-import { Icon } from "../../components/form/FormKit.jsx";
+import { BackLink } from "../../components/form/FormKit.jsx";
 import { WorkspaceLayout } from "../../layouts/WorkspaceLayout.jsx";
 import { api } from "../../lib/api.js";
 import { useAuth } from "../auth/useAuth.js";
@@ -45,13 +45,9 @@ export function FacultyDetailPage() {
   return (
     <WorkspaceLayout>
       <main className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8">
-        <Link
-          className="group inline-flex items-center gap-1.5 rounded-full border border-[#e1e6dc] bg-white px-3.5 py-2 text-xs font-semibold text-[#245444] shadow-sm transition hover:border-[#17392f] hover:bg-[#17392f] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#a75a3b] focus:ring-offset-2"
-          to={member?.department ? `/faculty?department=${member.department}` : "/faculty"}
-        >
-          <Icon className="size-3.5 transition-transform group-hover:-translate-x-0.5" name="back" />
+        <BackLink to={member?.department ? `/faculty?department=${member.department}` : "/faculty"}>
           Back to faculty directory
-        </Link>
+        </BackLink>
         {loading ? (
           <p className="py-12 text-sm text-[#63756d]" role="status">Loading faculty profile...</p>
         ) : error && !member ? (

@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ACADEMIC_DEPARTMENTS } from "./academic.constants.js";
 import { useAuth } from "./useAuth.js";
+
+const initialValues = {
+  name: "",
+  studentId: "",
+  department: "",
+  batch: "",
+  section: "",
+  registerAs: "student",
+  email: "",
+  password: "",
+};
 
 export function AuthPage({ mode }) {
   const isRegister = mode === "register";
   const { login, register } = useAuth();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ name: "", email: "", password: "" });
+  const [values, setValues] = useState(initialValues);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setShowPassword(false);
+    setError("");
   }, [mode]);
 
   function updateField(event) {
@@ -25,7 +38,16 @@ export function AuthPage({ mode }) {
     setSubmitting(true);
     try {
       if (isRegister) {
-        await register({ name: values.name, email: values.email, password: values.password });
+        await register({
+          name: values.name,
+          studentId: values.studentId,
+          department: values.department,
+          batch: values.batch,
+          section: values.section,
+          registerAs: values.registerAs,
+          email: values.email,
+          password: values.password,
+        });
         navigate("/telegram-invite", { replace: true, state: { firstSignUp: true } });
         return;
       } else {
@@ -60,12 +82,54 @@ export function AuthPage({ mode }) {
           <h2 className="mt-3 font-display text-3xl font-semibold">{isRegister ? "Join Suchi" : "Sign in to Suchi"}</h2>
           <p className="mt-2 text-sm leading-6 text-[#63756d]">{isRegister ? "Register with your academic email to get started." : "Use your registered email and password."}</p>
 
-          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+          <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
             {isRegister && (
-              <div>
-                <label className="mb-1.5 block text-sm font-medium" htmlFor="name">Full name</label>
-                <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="name" name="name" autoComplete="name" minLength={2} maxLength={80} required value={values.name} onChange={updateField} />
-              </div>
+              <>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium" htmlFor="name">Full name</label>
+                    <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="name" name="name" autoComplete="name" minLength={2} maxLength={80} required value={values.name} onChange={updateField} />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium" htmlFor="studentId">Student ID number</label>
+                    <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="studentId" name="studentId" minLength={2} maxLength={40} placeholder="e.g. 2252091086" required value={values.studentId} onChange={updateField} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium" htmlFor="department">Department</label>
+                  <select className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="department" name="department" required value={values.department} onChange={updateField}>
+                    <option disabled value="">Select your department</option>
+                    {ACADEMIC_DEPARTMENTS.map((department) => (
+                      <option key={department} value={department}>{department}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium" htmlFor="batch">Batch</label>
+                    <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="batch" name="batch" maxLength={20} placeholder="e.g. 58" required value={values.batch} onChange={updateField} />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium" htmlFor="section">Section</label>
+                    <input className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="section" name="section" maxLength={20} placeholder="e.g. A" required value={values.section} onChange={updateField} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium" htmlFor="registerAs">Register as</label>
+                  <select className="w-full rounded-lg border border-[#cbd4cb] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#245444] focus:ring-2 focus:ring-[#245444]/20" id="registerAs" name="registerAs" required value={values.registerAs} onChange={updateField}>
+                    <option value="student">Student</option>
+                    <option value="cr">Class Representative</option>
+                  </select>
+                  {values.registerAs === "cr" && (
+                    <p className="mt-1.5 rounded-lg border border-[#e8d6a6] bg-[#fbf4df] px-3 py-2 text-xs text-[#795c18]">
+                      Your account will start as Student until an Admin approves your Class Representative request.
+                    </p>
+                  )}
+                </div>
+              </>
             )}
             <div>
               <label className="mb-1.5 block text-sm font-medium" htmlFor="email">Email</label>
