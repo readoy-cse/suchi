@@ -42,7 +42,7 @@ function PersonCard({ person, index }) {
         <div className="relative aspect-square overflow-hidden bg-[#f1f4ea] p-2">
           <button aria-label={`View ${person.name}'s photo full screen`} className="absolute inset-2 z-0 cursor-zoom-in overflow-hidden rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a75a3b]" onClick={() => setPhotoOpen(true)} type="button">
             <img
-              alt={`${person.name}, ${person.role}`}
+              alt={`${person.alt ? person.alt : person.name + "," + person.role}`}
               className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
               loading="lazy"
               onError={(event) => { event.currentTarget.style.display = "none"; }}
@@ -90,7 +90,7 @@ function PersonCard({ person, index }) {
           <button aria-label="Close photo" className="absolute right-4 top-4 grid size-11 place-items-center rounded-full border border-white/15 bg-[#17392f]/70 text-white shadow-lg backdrop-blur-md transition duration-200 hover:rotate-90 hover:border-[#d6ef79] hover:bg-[#d6ef79] hover:text-[#17392f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6ef79] sm:right-6 sm:top-6" onClick={() => setPhotoOpen(false)} type="button">
             <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
-          <img alt={`${person.name}, ${person.role}`} className="max-h-full max-w-full rounded-xl object-contain shadow-2xl" onClick={(event) => event.stopPropagation()} src={person.photo} />
+          <img alt={`${person.alt ? person.alt : person.name + "," + person.role}`} className="max-h-full max-w-full rounded-xl object-contain shadow-2xl" onClick={(event) => event.stopPropagation()} src={person.photo} />
           <p className="absolute bottom-4 left-1/2 w-[max-content] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-sm">{person.name} <span className="text-white/60">· {person.role}</span></p>
         </div>
       )}

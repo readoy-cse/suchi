@@ -7,8 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        // target: "https://suchi-yimo.onrender.com",
-        target: "http://localhost:4000",
+        target: "https://suchi-yimo.onrender.com",
+        // target: "http://localhost:4000",
         changeOrigin: true,
         secure: true,
       },
